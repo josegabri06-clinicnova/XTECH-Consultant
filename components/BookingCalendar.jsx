@@ -1,518 +1,318 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-const monthNames = [
-  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-];
+const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const dayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const weekHeader = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-const dayNames = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const workingHours = ['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '12:00 - 13:00', '15:00 - 16:00', '16:00 - 17:00', '17:00 - 18:00'];
 
-const workingHours = [
-  '09:00 - 10:00',
-  '10:00 - 11:00',
-  '11:00 - 12:00',
-  '12:00 - 13:00',
-  '15:00 - 16:00',
-  '16:00 - 17:00',
-  '17:00 - 18:00'
-];
+function isSameDay(a, b) {
+  return !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
 
-function isSameDay(d1, d2) {
-  if (!d1 || !d2) return false;
-  return d1.getFullYear() === d2.getFullYear() &&
-         d1.getMonth() === d2.getMonth() &&
-         d1.getDate() === d2.getDate();
+// Próximos 12 días laborables, empezando mañana.
+function nextWorkingDays(count = 12) {
+  const list = [];
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + 1);
+  while (list.length < count) {
+    const wd = d.getDay();
+    if (wd !== 0 && wd !== 6) list.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return list;
 }
 
 export default function BookingCalendar() {
+  const [mounted, setMounted] = useState(false);
+  const [days, setDays] = useState([]);
+  const [view, setView] = useState({ month: 0, year: 2026 });
   const [step, setStep] = useState(1);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
-  
-  // Rango de 12 días laborables válidos
-  const daysToRender = useMemo(() => {
-    if (typeof window === 'undefined') return [];
-    const today = new Date();
-    let dayCounter = 0;
-    let checkDate = new Date(today);
-    // Empezar mañana para evitar reservas en el mismo día
-    checkDate.setDate(checkDate.getDate() + 1);
-
-    const list = [];
-    while (dayCounter < 12) {
-      const dayOfWeek = checkDate.getDay();
-      // Bloquear fines de semana (0 = Domingo, 6 = Sábado)
-      if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-        list.push(new Date(checkDate));
-        dayCounter++;
-      }
-      checkDate.setDate(checkDate.getDate() + 1);
-    }
-    return list;
-  }, []);
-
-  // Mes/año de visualización del calendario
-  const [currentMonth, setCurrentMonth] = useState(() => {
-    const today = new Date();
-    today.setDate(today.getDate() + 1);
-    return today.getMonth();
-  });
-  const [currentYear, setCurrentYear] = useState(() => {
-    const today = new Date();
-    today.setDate(today.getDate() + 1);
-    return today.getFullYear();
-  });
-
-  // Slots ocupados en la fecha seleccionada
   const [bookedSlots, setBookedSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
-
-  // Form states
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [company, setCompany] = useState('');
-  const [revenue, setRevenue] = useState('');
-  const [bottleneck, setBottleneck] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', company: '', revenue: '', bottleneck: '', website: '' });
+  const [privacy, setPrivacy] = useState(false);
+  const [status, setStatus] = useState({ sending: false, error: '' });
 
   useEffect(() => {
+    const list = nextWorkingDays();
+    setDays(list);
+    // Abrimos el mes con más días disponibles (a final de mes suele ser el siguiente).
+    const counts = {};
+    list.forEach((d) => {
+      const k = `${d.getFullYear()}-${d.getMonth()}`;
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    const [y, m] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0].split('-').map(Number);
+    setView({ month: m, year: y });
     setMounted(true);
   }, []);
 
-  // Sincronizar mes/año inicial al primer día válido
   useEffect(() => {
-    if (daysToRender.length > 0) {
-      setCurrentMonth(daysToRender[0].getMonth());
-      setCurrentYear(daysToRender[0].getFullYear());
-    }
-  }, [daysToRender]);
-
-  // Cargar slots ocupados cuando cambie el día seleccionado
-  useEffect(() => {
-    if (!selectedDate) {
-      setBookedSlots([]);
-      return;
-    }
-
-    const fetchSlots = async () => {
-      setLoadingSlots(true);
-      try {
-        const year = selectedDate.getFullYear();
-        const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-        const day = String(selectedDate.getDate()).padStart(2, '0');
-        const formattedDate = `${year}-${month}-${day}`;
-
-        // Llamar a nuestro API backend segura
-        const res = await fetch(`/api/slots?date=${formattedDate}`);
-        if (res.ok) {
-          const slots = await res.json();
-          setBookedSlots(slots || []);
-        } else {
-          setBookedSlots([]);
-        }
-      } catch (err) {
-        console.error('Error cargando slots ocupados:', err);
-        setBookedSlots([]);
-      } finally {
-        setLoadingSlots(false);
-      }
+    if (!selectedDate) return;
+    let cancelled = false;
+    const y = selectedDate.getFullYear();
+    const m = String(selectedDate.getMonth() + 1).padStart(2, '0');
+    const d = String(selectedDate.getDate()).padStart(2, '0');
+    setLoadingSlots(true);
+    fetch(`/api/slots?date=${y}-${m}-${d}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((slots) => !cancelled && setBookedSlots(Array.isArray(slots) ? slots : []))
+      .catch(() => !cancelled && setBookedSlots([]))
+      .finally(() => !cancelled && setLoadingSlots(false));
+    return () => {
+      cancelled = true;
     };
-
-    fetchSlots();
   }, [selectedDate]);
 
-  // Navegación de meses
-  const changeMonth = (dir) => {
-    let newMonth = currentMonth + dir;
-    let newYear = currentYear;
-    if (newMonth < 0) {
-      newMonth = 11;
-      newYear--;
-    } else if (newMonth > 11) {
-      newMonth = 0;
-      newYear++;
+  const cells = useMemo(() => {
+    if (!mounted) return [];
+    const first = new Date(view.year, view.month, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const total = new Date(view.year, view.month + 1, 0).getDate();
+    const out = Array.from({ length: offset }, (_, i) => ({ key: `s${i}` }));
+    for (let day = 1; day <= total; day++) {
+      const date = new Date(view.year, view.month, day);
+      out.push({ key: `d${day}`, day, date, available: days.some((x) => isSameDay(x, date)) });
     }
+    return out;
+  }, [mounted, view, days]);
 
-    const today = new Date();
-    const todayMonth = today.getMonth();
-    const todayYear = today.getFullYear();
-    
-    // No permitir ir antes del mes actual
-    if (newYear < todayYear || (newYear === todayYear && newMonth < todayMonth)) {
-      return;
-    }
-    
-    // No permitir ir más allá del mes con el último día disponible
-    if (daysToRender.length > 0) {
-      const maxDate = daysToRender[daysToRender.length - 1];
-      const maxMonth = maxDate.getMonth();
-      const maxYear = maxDate.getFullYear();
-      if (newYear > maxYear || (newYear === maxYear && newMonth > maxMonth)) {
-        return;
-      }
-    }
+  const minView = days[0];
+  const maxView = days[days.length - 1];
+  const canPrev = minView && (view.year > minView.getFullYear() || view.month > minView.getMonth());
+  const canNext = maxView && (view.year < maxView.getFullYear() || view.month < maxView.getMonth());
 
-    setCurrentMonth(newMonth);
-    setCurrentYear(newYear);
+  const moveMonth = (dir) => {
+    const m = view.month + dir;
+    setView({ month: (m + 12) % 12, year: view.year + (m < 0 ? -1 : m > 11 ? 1 : 0) });
   };
 
-  // Deshabilitar botones de navegación de mes
-  const isPrevDisabled = useMemo(() => {
-    const today = new Date();
-    return currentYear === today.getFullYear() && currentMonth === today.getMonth();
-  }, [currentMonth, currentYear]);
+  const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
-  const isNextDisabled = useMemo(() => {
-    if (daysToRender.length === 0) return true;
-    const maxDate = daysToRender[daysToRender.length - 1];
-    return currentYear === maxDate.getFullYear() && currentMonth === maxDate.getMonth();
-  }, [currentMonth, currentYear, daysToRender]);
-
-  // Renderizar las celdas del mes
-  const calendarCells = useMemo(() => {
-    const cells = [];
-    const firstDay = new Date(currentYear, currentMonth, 1);
-    const startDayIndex = (firstDay.getDay() + 6) % 7; // Lunes = 0, ..., Domingo = 6
-    const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-    // Spacers iniciales
-    for (let i = 0; i < startDayIndex; i++) {
-      cells.push({ type: 'spacer', key: `spacer-${i}` });
-    }
-
-    // Días reales
-    const today = new Date();
-    for (let day = 1; day <= totalDays; day++) {
-      const date = new Date(currentYear, currentMonth, day);
-      const isAvailable = daysToRender.some(d => isSameDay(d, date));
-      cells.push({
-        type: 'day',
-        key: `day-${day}`,
-        day,
-        date,
-        isAvailable,
-        isToday: isSameDay(date, today),
-        isSelected: selectedDate ? isSameDay(date, selectedDate) : false,
-      });
-    }
-
-    return cells;
-  }, [currentMonth, currentYear, daysToRender, selectedDate]);
-
-  // Manejar el submit de la reserva
-  const handleBookingSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (!selectedDate || !selectedSlot) return;
-
-    setIsSubmitting(true);
-
-    const year = selectedDate.getFullYear();
-    const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-    const day = String(selectedDate.getDate()).padStart(2, '0');
-    const formattedDate = `${day}/${month}/${year}`;
-
-    // Payload de envío seguro
+    if (!selectedDate || !selectedSlot || !privacy) return;
+    setStatus({ sending: true, error: '' });
+    const dd = String(selectedDate.getDate()).padStart(2, '0');
+    const mm = String(selectedDate.getMonth() + 1).padStart(2, '0');
     const payload = {
-      dateFormatted: formattedDate,
+      // `date` lo usa el flujo de n8n (Supabase y Google Calendar); `dateFormatted` es para los emails.
+      date: selectedDate.toISOString(),
+      dateFormatted: `${dd}/${mm}/${selectedDate.getFullYear()}`,
       slot: selectedSlot,
-      name,
-      email,
-      company,
-      revenue,
-      bottleneck,
-      submittedAt: new Date().toISOString()
+      name: form.name.trim(),
+      email: form.email.trim(),
+      company: form.company.trim(),
+      revenue: form.revenue,
+      bottleneck: form.bottleneck.trim(),
+      website: form.website, // campo trampa contra bots: las personas no lo ven
+      privacyAccepted: true,
+      submittedAt: new Date().toISOString(),
     };
-
     try {
       const res = await fetch('/api/book', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
-
       if (res.ok) {
         setStep(3);
+        setStatus({ sending: false, error: '' });
       } else {
-        alert('Hubo un error al registrar la cita. Por favor, inténtalo de nuevo.');
+        const data = await res.json().catch(() => ({}));
+        setStatus({
+          sending: false,
+          error: data.error || 'No se ha podido guardar la reserva. Inténtalo otra vez o escríbenos por email.',
+        });
       }
-    } catch (err) {
-      console.error('Error enviando reserva:', err);
-      alert('Error de red al procesar tu cita. Reintente por favor.');
-    } finally {
-      setIsSubmitting(false);
+    } catch {
+      setStatus({ sending: false, error: 'Sin conexión. Comprueba tu internet e inténtalo otra vez.' });
     }
   };
 
-  const handleReset = () => {
+  const reset = () => {
+    setStep(1);
     setSelectedDate(null);
     setSelectedSlot(null);
-    setName('');
-    setEmail('');
-    setCompany('');
-    setRevenue('');
-    setBottleneck('');
-    if (daysToRender.length > 0) {
-      setCurrentMonth(daysToRender[0].getMonth());
-      setCurrentYear(daysToRender[0].getFullYear());
-    }
-    setStep(1);
+    setForm({ name: '', email: '', company: '', revenue: '', bottleneck: '', website: '' });
+    setPrivacy(false);
   };
 
   if (!mounted) {
-    return <div className="booking-card" style={{ minHeight: '520px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><span className="loader" style={{ color: 'var(--accent)', fontWeight: 500 }}>Cargando calendario...</span></div>;
+    return <div className="booking booking-loading" aria-busy="true">Cargando calendario</div>;
   }
 
-  return (
-    <div className="booking-card">
-      {/* Progress Bar */}
-      <div className="booking-progress">
-        <div 
-          className="bp-bar" 
-          style={{ width: step === 1 ? '33%' : step === 2 ? '66%' : '100%' }}
-        ></div>
-      </div>
+  const dateLabel = selectedDate
+    ? `${dayNames[selectedDate.getDay()]} ${selectedDate.getDate()} de ${monthNames[selectedDate.getMonth()]}`
+    : '';
 
-      {/* STEP 1: SELECT DAY AND SLOT */}
+  return (
+    <div className="booking">
+      <ol className="booking-steps" aria-label="Pasos de la reserva">
+        <li aria-current={step === 1 ? 'step' : undefined}>Día y hora</li>
+        <li aria-current={step === 2 ? 'step' : undefined}>Tus datos</li>
+        <li aria-current={step === 3 ? 'step' : undefined}>Confirmación</li>
+      </ol>
+
       {step === 1 && (
-        <div className="booking-step active">
-          <h3 className="booking-step-title">1. Selecciona Fecha y Hora</h3>
-          <p className="booking-step-desc">Elige un día laboral y tu hora preferida para la llamada de 1 hora.</p>
-          
-          {/* Calendario Reactivo */}
-          <div className="booking-calendar-wrapper">
-            <div className="calendar-header">
-              <button 
-                type="button" 
-                className="calendar-nav-btn" 
-                onClick={() => changeMonth(-1)}
-                disabled={isPrevDisabled}
-                aria-label="Mes anterior"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <span className="calendar-month-year">
-                {monthNames[currentMonth]} {currentYear}
-              </span>
-              <button 
-                type="button" 
-                className="calendar-nav-btn" 
-                onClick={() => changeMonth(1)}
-                disabled={isNextDisabled}
-                aria-label="Mes siguiente"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-            <div className="calendar-weekdays">
-              <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
-            </div>
-            <div className="calendar-days">
-              {calendarCells.map((cell) => {
-                if (cell.type === 'spacer') {
-                  return <div key={cell.key} className="calendar-spacer" />;
-                }
-                
-                return (
-                  <button
-                    key={cell.key}
-                    type="button"
-                    className={`calendar-day ${cell.isAvailable ? '' : 'disabled'} ${cell.isSelected ? 'selected' : ''} ${cell.isToday ? 'today' : ''}`}
-                    disabled={!cell.isAvailable}
-                    onClick={() => {
-                      setSelectedDate(cell.date);
-                      setSelectedSlot(null); // Resetear slot
-                    }}
-                    title={`${dayNames[cell.date.getDay()]} ${cell.day} de ${monthNames[cell.date.getMonth()]}`}
-                  >
-                    {cell.day}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="booking-body">
+          <div className="month-bar">
+            <button type="button" className="month-btn" onClick={() => moveMonth(-1)} disabled={!canPrev} aria-label="Mes anterior">
+              ‹
+            </button>
+            <p className="month-name">
+              {monthNames[view.month]} {view.year}
+            </p>
+            <button type="button" className="month-btn" onClick={() => moveMonth(1)} disabled={!canNext} aria-label="Mes siguiente">
+              ›
+            </button>
           </div>
 
-          {/* Selector de Horas */}
-          {selectedDate && (
-            <div className="booking-slots-container" style={{ display: 'block' }}>
-              <h4 className="slots-header">
-                Horas disponibles para el{' '}
-                <span>
-                  {selectedDate.getDate()} de {monthNames[selectedDate.getMonth()]}
-                </span>
-                :
-              </h4>
-
-              {loadingSlots ? (
-                <div className="slots-skeleton-loader">Cargando horas libres...</div>
+          <div className="month-grid">
+            {weekHeader.map((d) => (
+              <span key={d} className="wd" aria-hidden="true">{d}</span>
+            ))}
+            {cells.map((c) =>
+              c.day ? (
+                <button
+                  key={c.key}
+                  type="button"
+                  className="day"
+                  disabled={!c.available}
+                  aria-pressed={isSameDay(c.date, selectedDate)}
+                  aria-label={`${dayNames[c.date.getDay()]} ${c.day}${c.available ? '' : ', no disponible'}`}
+                  onClick={() => {
+                    setSelectedDate(c.date);
+                    setSelectedSlot(null);
+                  }}
+                >
+                  {c.day}
+                </button>
               ) : (
-                <div className="slots-grid">
-                  {workingHours.map((slot) => {
-                    const isBooked = bookedSlots.includes(slot);
+                <span key={c.key} />
+              )
+            )}
+          </div>
+
+          <div className="slots" aria-live="polite">
+            {!selectedDate && <p className="hint">Elige un día para ver las horas libres.</p>}
+            {selectedDate && loadingSlots && <p className="hint">Buscando horas libres…</p>}
+            {selectedDate && !loadingSlots && (
+              <>
+                <p className="slots-title">Horas libres el {dateLabel}</p>
+                <div className="slot-grid">
+                  {workingHours.map((h) => {
+                    const taken = bookedSlots.includes(h);
                     return (
                       <button
-                        key={slot}
+                        key={h}
                         type="button"
-                        className={`slot-btn ${isBooked ? 'booked' : ''} ${selectedSlot === slot ? 'active' : ''}`}
-                        disabled={isBooked}
-                        onClick={() => setSelectedSlot(slot)}
+                        className="slot"
+                        disabled={taken}
+                        aria-pressed={selectedSlot === h}
+                        onClick={() => setSelectedSlot(h)}
                       >
-                        {slot.split(' - ')[0]}
+                        {h.replace(' - ', '–')}
+                        {taken && <span className="sr-only"> (ocupada)</span>}
                       </button>
                     );
                   })}
                 </div>
-              )}
-            </div>
-          )}
-
-          <div className="booking-actions">
-            <button 
-              type="button" 
-              className={`btn-primary btn-full ${(!selectedDate || !selectedSlot) ? 'disabled' : ''}`} 
-              disabled={!selectedDate || !selectedSlot}
-              onClick={() => setStep(2)}
-            >
-              <span>Continuar al Registro</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-              </svg>
-            </button>
+              </>
+            )}
           </div>
+
+          <button type="button" className="btn btn-solid btn-full" disabled={!selectedSlot} onClick={() => setStep(2)}>
+            Continuar
+          </button>
         </div>
       )}
 
-      {/* STEP 2: QUALIFY FORM */}
       {step === 2 && (
-        <div className="booking-step active">
-          <h3 className="booking-step-title">2. Detalles de la Reunión</h3>
-          <p className="booking-step-desc">Cuéntanos sobre tu negocio para preparar un diagnóstico preciso.</p>
-          
-          <form onSubmit={handleBookingSubmit} className="booking-form-element">
-            <div className="booking-field-row">
-              <div className="booking-field">
-                <label htmlFor="b-name">Tu nombre completo</label>
-                <input 
-                  type="text" 
-                  id="b-name" 
-                  required 
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Ej. Carlos Mendoza" 
-                />
-              </div>
-              <div className="booking-field">
-                <label htmlFor="b-email">Email corporativo</label>
-                <input 
-                  type="email" 
-                  id="b-email" 
-                  required 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="carlos@empresa.com" 
-                />
-              </div>
-            </div>
+        <form className="booking-body" onSubmit={submit}>
+          <p className="picked">
+            {dateLabel}, de {selectedSlot.replace(' - ', ' a ')} (hora de Madrid){' '}
+            <button type="button" className="link-button" onClick={() => setStep(1)}>Cambiar</button>
+          </p>
 
-            <div className="booking-field-row">
-              <div className="booking-field">
-                <label htmlFor="b-company">Nombre de tu empresa</label>
-                <input 
-                  type="text" 
-                  id="b-company" 
-                  required 
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Ej. Nova S.L." 
-                />
-              </div>
-              <div className="booking-field">
-                <label htmlFor="b-revenue">Facturación estimada</label>
-                <select 
-                  id="b-revenue" 
-                  required
-                  value={revenue}
-                  onChange={(e) => setRevenue(e.target.value)}
-                >
-                  <option value="" disabled>Selecciona un rango...</option>
-                  <option value="<100k">Menos de 100k€ / año</option>
-                  <option value="100k-500k">100k€ - 500k€ / año</option>
-                  <option value="500k-2M">500k€ - 2M€ / año</option>
-                  <option value=">2M">Más de 2M€ / año</option>
-                </select>
-              </div>
-            </div>
+          <div className="field-row">
+            <label className="field">
+              <span>Nombre</span>
+              <input type="text" required maxLength={100} autoComplete="name" value={form.name} onChange={update('name')} />
+            </label>
+            <label className="field">
+              <span>Email</span>
+              <input type="email" required maxLength={150} autoComplete="email" value={form.email} onChange={update('email')} />
+            </label>
+          </div>
+          <div className="field-row">
+            <label className="field">
+              <span>Empresa o negocio</span>
+              <input type="text" required maxLength={120} autoComplete="organization" value={form.company} onChange={update('company')} />
+            </label>
+            <label className="field">
+              <span>Facturación anual <em>(opcional)</em></span>
+              <select value={form.revenue} onChange={update('revenue')}>
+                <option value="">Prefiero no decirlo</option>
+                <option value="<100k">Menos de 100.000 €</option>
+                <option value="100k-500k">100.000 € – 500.000 €</option>
+                <option value="500k-2M">500.000 € – 2 M€</option>
+                <option value=">2M">Más de 2 M€</option>
+              </select>
+            </label>
+          </div>
+          <label className="field">
+            <span>¿Qué tarea os quita más tiempo hoy?</span>
+            <textarea
+              rows={3}
+              required
+              maxLength={1500}
+              value={form.bottleneck}
+              onChange={update('bottleneck')}
+              placeholder="Por ejemplo: confirmamos las citas llamando uno a uno."
+            />
+          </label>
 
-            <div className="booking-field">
-              <label htmlFor="b-bottleneck">¿Cuál es tu mayor cuello de botella o tarea repetitiva hoy?</label>
-              <textarea 
-                id="b-bottleneck" 
-                rows="3" 
-                required 
-                value={bottleneck}
-                onChange={(e) => setBottleneck(e.target.value)}
-                placeholder="Ej. Perdemos 10 horas semanales clasificando correos de facturas y cargando datos a mano..."
-              />
-            </div>
+          <label className="hp" aria-hidden="true">
+            Web
+            <input type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={update('website')} />
+          </label>
 
-            <div className="booking-actions multi-actions">
-              <button 
-                type="button" 
-                className="btn-cb btn-cb-ghost" 
-                onClick={() => setStep(1)}
-                disabled={isSubmitting}
-              >
-                <span>Atrás</span>
-              </button>
-              <button 
-                type="submit" 
-                className={`btn-primary btn-flex ${isSubmitting ? 'disabled' : ''}`}
-                disabled={isSubmitting}
-              >
-                <span>{isSubmitting ? 'Agendando...' : 'Confirmar Cita de 1h'}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </form>
-        </div>
+          <label className="check">
+            <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} required />
+            <span>
+              He leído la <a href="/privacidad" target="_blank">política de privacidad</a> y acepto que XTech Consultant use mis
+              datos para gestionar esta llamada.
+            </span>
+          </label>
+          <p className="legal-note">
+            Responsable: XTech Consultant. Finalidad: organizar la llamada y responderte. No cedemos tus datos a terceros salvo
+            a los proveedores que nos prestan el servicio. Puedes acceder, rectificar o suprimir tus datos escribiendo a
+            xtechconsultantit@gmail.com.
+          </p>
+
+          {status.error && <p className="form-error" role="alert">{status.error}</p>}
+
+          <button type="submit" className="btn btn-solid btn-full" disabled={status.sending || !privacy}>
+            {status.sending ? 'Reservando…' : 'Reservar llamada'}
+          </button>
+        </form>
       )}
 
-      {/* STEP 3: SUCCESS ANIMATION */}
       {step === 3 && (
-        <div className="booking-step active">
-          <div className="booking-success-wrapper">
-            <div className="success-icon-ring">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" className="success-checkmark">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <h3 className="booking-step-title text-center">¡Cita Solicitada con Éxito!</h3>
-            <p className="booking-step-desc text-center">
-              Hemos agendado tu sesión de diagnóstico para el <br />
-              <strong className="text-gradient">
-                {selectedDate?.getDate()} de {monthNames[selectedDate?.getMonth()]} a las {selectedSlot?.split(' - ')[0]}
-              </strong>.
-            </p>
-            <div className="success-details-card">
-              <p>📩 Te hemos enviado un correo electrónico de confirmación con la invitación de Google Meet y los detalles de la agenda.</p>
-              <p>👤 Si es necesario, nos pondremos en contacto contigo previamente para solicitar alguna aclaración adicional sobre tu caso.</p>
-            </div>
-            <div className="booking-actions">
-              <button type="button" className="btn-primary btn-full" onClick={handleReset}>
-                <span>Reservar otra llamada</span>
-              </button>
-            </div>
-          </div>
+        <div className="booking-body booking-done">
+          <p className="done-title">Llamada reservada</p>
+          <p>
+            Te esperamos el {dateLabel}, de {selectedSlot.replace(' - ', ' a ')}. Te enviamos la confirmación a{' '}
+            <strong>{form.email}</strong>.
+          </p>
+          <button type="button" className="btn btn-outline" onClick={reset}>Reservar otra llamada</button>
         </div>
       )}
     </div>
