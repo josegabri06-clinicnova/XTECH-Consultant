@@ -25,8 +25,8 @@ const chapters = [
     sector: 'Hotel',
     title: 'Las reservas dejan de vivir en un cuaderno.',
     text: 'Booking, Expedia y la venta directa entran solas en un mismo calendario. Recepción, limpieza y mantenimiento ven lo suyo al momento.',
-    note: 'Lo construimos para un hotel en México: Stayra OS.',
-    href: '#trabajo',
+    note: 'Así funciona Stayra OS en un hotel en México.',
+    href: '#proyectos',
     linkText: 'Ver el caso',
     Paper: HotelPaper,
     Screen: HotelScreen,
@@ -161,7 +161,7 @@ export default function ScrollStory() {
       <div className="story-pin">
         <div className="wrap story-inner">
           <div className="story-head">
-            <h2 id="story-title" className="story-title">Así cambia el día a día</h2>
+            <h2 id="story-title" className="story-title">Una tarea entra. El sistema responde.</h2>
             <ol className="story-progress" aria-hidden="true">
               {chapters.map((c) => (
                 <li key={c.id}>

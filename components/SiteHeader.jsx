@@ -3,10 +3,10 @@
 import { useState } from 'react';
 
 const links = [
-  { href: '/#trabajo', label: 'Trabajo' },
-  { href: '/#servicios', label: 'Qué hacemos' },
-  { href: '/#metodo', label: 'Cómo trabajamos' },
-  { href: '/#estudio', label: 'Quiénes somos' },
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/#proyectos', label: 'Proyectos' },
+  { href: '/#metodo', label: 'Método' },
+  { href: '/#faq', label: 'Preguntas' },
 ];
 
 export default function SiteHeader() {
@@ -16,8 +16,8 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="wrap header-inner">
         <a href="/" className="wordmark" aria-label="XTech Consultant, inicio">
-          <img className="wm-symbol" src="/brand/xtech-symbol.svg" alt="" width="40" height="34" />
-          <img className="wm-type" src="/brand/xtech-wordmark.svg" alt="" width="84" height="30" />
+          <img className="wm-symbol" src="/brand/xtech-symbol-ondark.svg" alt="" width="40" height="34" />
+          <img className="wm-type" src="/brand/xtech-wordmark-light.svg" alt="" width="84" height="30" />
         </a>
 
         <button
@@ -40,8 +40,8 @@ export default function SiteHeader() {
               </li>
             ))}
           </ul>
-          <a href="/#contacto" className="btn btn-solid btn-small" onClick={() => setOpen(false)}>
-            Reservar llamada
+          <a href="/#contacto" className="btn btn-light btn-small" onClick={() => setOpen(false)}>
+            Reservar diagnóstico
           </a>
         </nav>
       </div>

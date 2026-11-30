@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { hero } from '../lib/content';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -122,7 +123,7 @@ export default function HeroChaos() {
             .to(
               inner,
               {
-                backgroundColor: isAccent ? '#4B4AE4' : '#121B2A',
+                backgroundColor: isAccent ? '#4B4AE4' : '#F6F6F1',
                 borderRadius: 4,
                 skewX: isAccent ? -40 : 0,
                 boxShadow: '0 0 0 rgba(0,0,0,0)',
@@ -132,8 +133,7 @@ export default function HeroChaos() {
             );
         });
 
-        tl.to(section.querySelector('.hx-l1'), { opacity: 0.18, duration: 0.6 }, 0.35)
-          .to(section.querySelector('.hx-cue'), { opacity: 0, duration: 0.3 }, 0)
+        tl.to(section.querySelector('.hx-cue'), { opacity: 0, duration: 0.3 }, 0)
           // Al final, la X dibujada por las notas da paso al símbolo real del logo.
           .to(mark, { opacity: 1, duration: 0.35 }, 1.42)
           .to(noteEls, { opacity: 0, duration: 0.35 }, 1.5)
@@ -163,22 +163,23 @@ export default function HeroChaos() {
             ))}
           </div>
 
-          <img className="hx-mark" src="/brand/xtech-symbol.svg" alt="" width="635" height="536" aria-hidden="true" />
+          <img className="hx-mark" src="/brand/xtech-symbol-ondark.svg" alt="" width="635" height="536" aria-hidden="true" />
 
+          <p className="hx-kicker">{hero.kicker}</p>
           <h1 id="hero-title" className="hx-title">
-            <span className="hx-line hx-l1">Del papel</span>
-            <span className="hx-line hx-l2">al sistema.</span>
+            <span className="hx-line hx-l1">{hero.titleLines[0]}</span>
+            <span className="hx-line hx-l2">{hero.titleLines[1]}</span>
           </h1>
         </div>
 
         <div className="wrap hx-foot">
-          <p className="hx-lede">
-            Somos XTech, un estudio de dos personas en Murcia. Hacemos el software a medida que ordena clínicas,
-            restaurantes, hoteles y cualquier negocio que hoy se organiza con notas, Excel y WhatsApp.
-          </p>
+          <div>
+            <p className="hx-lede">{hero.lede}</p>
+            <p className="hx-meta">{hero.meta}</p>
+          </div>
           <div className="hx-actions">
-            <a href="#contacto" className="btn btn-solid">Reservar llamada gratuita</a>
-            <a href="#trabajo" className="text-link">Ver el caso del hotel</a>
+            <a href="#contacto" className="btn btn-light">Reservar diagnóstico</a>
+            <a href="#proyectos" className="text-link text-link-light">Ver proyectos</a>
           </div>
           <p className="hx-cue" aria-hidden="true">Desliza y lo ordenamos</p>
         </div>
