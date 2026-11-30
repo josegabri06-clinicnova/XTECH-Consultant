@@ -1,6 +1,6 @@
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
-import HeroPapers from '../components/HeroPapers';
+import HeroChaos from '../components/HeroChaos';
 import ScrollStory from '../components/ScrollStory';
 import MethodSteps from '../components/MethodSteps';
 import BookingCalendar from '../components/BookingCalendar';
@@ -135,22 +135,7 @@ export default function Home() {
       <SiteHeader />
 
       <main id="contenido">
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <h1>Pasamos tu negocio del papel a un software hecho para él.</h1>
-              <p className="lede">
-                Somos XTech, un estudio de dos personas en Murcia. Diseñamos, programamos y mantenemos sistemas a medida para
-                clínicas, restaurantes, hoteles y cualquier empresa con procesos que hoy se hacen a mano.
-              </p>
-              <div className="hero-actions">
-                <a href="#contacto" className="btn btn-solid">Reservar llamada gratuita</a>
-                <a href="#trabajo" className="text-link">Ver el caso del hotel</a>
-              </div>
-            </div>
-            <HeroPapers />
-          </div>
-        </section>
+        <HeroChaos />
 
         <ScrollStory />
 
