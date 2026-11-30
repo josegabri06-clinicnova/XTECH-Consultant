@@ -1295,6 +1295,248 @@ a:hover {
   background: var(--navy);
 }
 
+.project-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 32px;
+  margin-top: 28px;
+}
+
+.project-bottom .project-stack {
+  margin-top: 0;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+/* ---------- Páginas de proyecto ---------- */
+
+.pd-hero {
+  background: radial-gradient(ellipse 70% 70% at 70% 30%, #22304a 0%, var(--navy) 55%, var(--navy-deep) 100%);
+  color: var(--on-dark);
+  padding-block: clamp(48px, 7vw, 96px);
+  overflow: hidden;
+}
+
+.pd-hero :focus-visible {
+  outline-color: var(--accent-on-dark);
+}
+
+.pd-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px clamp(40px, 6vw, 88px);
+  align-items: center;
+}
+
+.pd-hero-grid.is-text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pd-back {
+  display: inline-block;
+  margin-bottom: 36px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--on-dark-soft);
+  text-decoration: none;
+}
+
+.pd-back::before {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 5px;
+  margin-right: 10px;
+  background: var(--accent-on-dark);
+  transform: skewX(-40deg);
+  vertical-align: middle;
+}
+
+.pd-back:hover {
+  color: var(--white);
+}
+
+.pd-tag {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--accent-on-dark);
+}
+
+.pd-name {
+  margin-top: 10px;
+  font-size: clamp(3.4rem, 9vw, 8.5rem);
+  line-height: 0.9;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  color: var(--white);
+}
+
+.pd-subtitle {
+  margin-top: 28px;
+  font-size: 1.2rem;
+  max-width: 50ch;
+}
+
+.pd-status {
+  margin-top: 18px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--accent-on-dark);
+}
+
+.pd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 32px;
+}
+
+.pd-hero-scene {
+  height: 440px;
+}
+
+.pd-ps {
+  padding-block: var(--section-space);
+}
+
+.pd-ps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px clamp(40px, 6vw, 96px);
+}
+
+.pd-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.pd-ps h2 {
+  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+  line-height: 1.1;
+}
+
+.pd-ps h2 + p {
+  margin-top: 18px;
+  color: var(--ink-soft);
+  max-width: 56ch;
+}
+
+.pd-modules {
+  padding-block: 0 var(--section-space);
+}
+
+.pd-module-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 40px;
+  margin-top: 40px;
+}
+
+.pd-module-list li {
+  padding-block: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.pd-module-list h3 {
+  font-size: 1.15rem;
+}
+
+.pd-module-list p {
+  margin-top: 8px;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.pd-flow {
+  padding-block: var(--section-space);
+  background: var(--navy);
+  color: var(--on-dark);
+}
+
+.pd-flow h2 {
+  color: var(--white);
+  margin-bottom: 40px;
+}
+
+.pd-end {
+  padding-block: var(--section-space);
+  background: var(--mist-2);
+}
+
+.pd-end-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 40px 80px;
+  align-items: center;
+}
+
+.pd-end p {
+  margin: 18px 0 28px;
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+
+.pd-end .btn-light {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.pd-end .btn-light:hover {
+  background: var(--accent);
+}
+
+.pd-next {
+  display: grid;
+  gap: 6px;
+  padding: 32px;
+  border-radius: var(--radius-l);
+  background: var(--navy);
+  color: var(--on-dark);
+  text-decoration: none;
+  transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pd-next:hover {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.pd-next-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--on-dark-soft);
+}
+
+.pd-next:hover .pd-next-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.pd-next-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--white);
+}
+
+.pd-next-tag {
+  font-family: var(--font-display);
+  color: var(--on-dark-soft);
+}
+
 /* ---------- Calculadora ---------- */
 
 .calc {
@@ -2070,6 +2312,9 @@ a:hover {
   .contact-grid,
   .chapter-block,
   .services-head,
+  .pd-hero-grid,
+  .pd-ps-grid,
+  .pd-end-grid,
   .calc-grid,
   .project-ps {
     grid-template-columns: 1fr;
@@ -2084,6 +2329,10 @@ a:hover {
   }
 
   .project-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pd-module-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -2222,8 +2471,13 @@ a:hover {
     grid-column: auto;
   }
 
-  .project-flow {
+  .project-flow,
+  .pd-module-list {
     grid-template-columns: 1fr;
+  }
+
+  .pd-hero-scene {
+    height: 380px;
   }
 
   .projects-head {

@@ -33,7 +33,9 @@ export default function Projects() {
 
         <article id="proyecto-panel" role="tabpanel" aria-labelledby={`tab-${p.id}`} className="project" key={p.id}>
           <header className="project-top">
-            <p className="project-tag">{p.tag}</p>
+            <p className="project-tag">
+              {p.tag}. {p.kind}.
+            </p>
             <h3 className="project-name">{p.name}</h3>
             <p className="project-subtitle">{p.subtitle}</p>
             {p.status && <p className="project-status">{p.status}</p>}
@@ -62,11 +64,23 @@ export default function Projects() {
             ))}
           </ol>
 
-          <ul className="project-stack" aria-label="Integraciones">
-            {p.stack.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
+          <div className="project-bottom">
+            <ul className="project-stack" aria-label="Tecnología e integraciones">
+              {p.stack.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            <div className="project-links">
+              <a href={`/proyectos/${p.slug}`} className="btn btn-light">
+                Ver el proyecto completo
+              </a>
+              {p.link && (
+                <a href={p.link.href} className="text-link text-link-light" target="_blank" rel="noopener">
+                  {p.link.label}
+                </a>
+              )}
+            </div>
+          </div>
         </article>
 
         <aside className="pilot">
