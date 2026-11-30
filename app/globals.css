@@ -345,78 +345,223 @@ a:hover {
   margin-top: 36px;
 }
 
-/* ---------- Ilustración de cabecera ---------- */
+/* ---------- Portada: los tres papeles ---------- */
 
-.artifact {
+.hero-papers-stack {
   position: relative;
+  height: 440px;
 }
 
-.artifact-tabs {
-  display: flex;
-  gap: 24px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--line);
-}
-
-.artifact-tab {
-  position: relative;
-  background: none;
-  border: 0;
-  padding: 0 0 12px;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.artifact-tab[aria-selected='true'] {
-  color: var(--ink);
-}
-
-.artifact-tab[aria-selected='true']::after {
-  content: '';
+.hero-paper {
   position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: -2px;
-  height: 5px;
-  background: var(--accent);
-  transform: skewX(-40deg);
+  width: 74%;
+  height: 340px;
+  box-shadow: 0 30px 50px -30px rgba(59, 58, 54, 0.5);
 }
 
-.artifact-stage {
-  position: relative;
-  height: 400px;
+.hero-paper .paper-sheet {
+  height: 100%;
 }
 
-.layer {
-  position: absolute;
-  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s ease;
+.hp-hotel {
+  left: 0;
+  top: 40px;
+  transform: rotate(-7deg);
 }
 
-.layer-paper {
-  inset: 18px 14% 0 2%;
-  transform: rotate(-2.5deg);
+.hp-clinic {
+  left: 16%;
+  top: 8px;
+  transform: rotate(2.5deg);
   z-index: 1;
 }
 
-.layer-screen {
-  inset: 34px 0 10px 12%;
+.hp-rest {
+  right: 0;
+  top: 70px;
+  width: 46%;
+  transform: rotate(8deg);
   z-index: 2;
-  opacity: 0;
-  transform: translateY(40px) scale(0.97);
-  pointer-events: none;
 }
 
-.artifact-stage[data-mode='digital'] .layer-paper {
+.hp-rest .paper-sheet.ticket {
+  width: 100%;
+  margin-left: 0;
+}
+
+.hero-papers-caption {
+  margin-top: 8px;
+  max-width: 42ch;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Historia con scroll ---------- */
+
+.story {
+  background: var(--mist-2);
+  padding-block: var(--section-space);
+}
+
+.story-head {
+  margin-bottom: 48px;
+}
+
+.story-title {
+  max-width: 18ch;
+}
+
+.story-progress {
+  display: none;
+}
+
+.story-blocks {
+  display: grid;
+  gap: clamp(72px, 9vw, 120px);
+}
+
+.chapter-block {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 40px clamp(40px, 6vw, 88px);
+  align-items: center;
+}
+
+.chapter-sector {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.chapter-title {
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  max-width: 14ch;
+}
+
+.chapter-text {
+  margin-top: 20px;
+  font-size: 1.15rem;
+  color: var(--ink-soft);
+  max-width: 40ch;
+}
+
+.chapter-note {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-weight: 500;
+  max-width: 40ch;
+}
+
+.chapter-note a {
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.scene {
+  position: relative;
+  height: 420px;
+}
+
+.scene-paper,
+.scene-screen {
+  position: absolute;
+}
+
+/* Estado base (sin animación): el sistema delante y el papel asomando detrás. */
+.scene-paper {
+  inset: 18px 14% 0 2%;
   transform: translate(-12%, 7%) rotate(-8deg) scale(0.9);
 }
 
-.artifact-stage[data-mode='digital'] .layer-screen {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
+.scene-screen {
+  inset: 34px 0 10px 12%;
+  z-index: 2;
+}
+
+/* Escritorio con animaciones: la escena se queda fija y avanza con el scroll. */
+.story.is-enhanced {
+  padding-block: 0;
+}
+
+.story.is-enhanced .story-pin {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 68px;
+  overflow: hidden;
+}
+
+.story.is-enhanced .story-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 40px;
+  margin-bottom: clamp(28px, 4vh, 48px);
+}
+
+.story.is-enhanced .story-title {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+}
+
+.story.is-enhanced .story-progress {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  padding: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.story-progress li {
+  display: grid;
+  gap: 8px;
+  min-width: 110px;
+}
+
+.story-progress li.is-active {
+  color: var(--ink);
+}
+
+.story-progress-track {
+  display: block;
+  height: 5px;
+  background: var(--line);
+  transform: skewX(-40deg);
+  overflow: hidden;
+}
+
+.story-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.story.is-enhanced .story-blocks {
+  gap: 0;
+}
+
+.story.is-enhanced .chapter-block {
+  grid-area: 1 / 1;
+}
+
+.story.is-enhanced .chapter-block:not(.is-current) {
+  pointer-events: none;
+}
+
+.story.is-enhanced .scene {
+  height: min(440px, 56vh);
+}
+
+.story.is-enhanced .scene-paper {
+  transform: rotate(-2.5deg);
 }
 
 /* Papel */
@@ -741,39 +886,6 @@ a:hover {
   font-size: 0.76rem;
 }
 
-.artifact-switch {
-  display: inline-flex;
-  margin-top: 22px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--mist-2);
-}
-
-.artifact-switch button {
-  border: 0;
-  background: transparent;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.artifact-switch button[aria-pressed='true'] {
-  background: var(--white);
-  color: var(--ink);
-  box-shadow: 0 1px 3px rgba(18, 27, 42, 0.15);
-}
-
-.artifact-caption {
-  margin-top: 14px;
-  font-size: 0.98rem;
-  color: var(--ink-soft);
-  max-width: 50ch;
-}
-
 /* ---------- Caso real ---------- */
 
 .case {
@@ -1006,14 +1118,45 @@ a:hover {
   margin-bottom: 18px;
 }
 
-.step:not(:last-child)::after {
-  content: '';
+.steps-wrap {
+  position: relative;
+  margin-top: 56px;
+}
+
+.steps-wrap .steps {
+  margin-top: 0;
+}
+
+.steps-line {
   position: absolute;
-  top: 26px;
-  left: 56px;
-  right: -28px;
+  top: 27px;
+  left: 0;
+  right: 0;
   height: 2px;
   background: var(--line);
+}
+
+.steps-line-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.step-n {
+  position: relative;
+  background: var(--white);
+  padding-right: 14px;
+  width: max-content;
+}
+
+.steps-wrap.is-enhanced .step-n {
+  color: var(--line);
+  transition: color 0.35s ease;
+}
+
+.steps-wrap.is-enhanced .step.is-reached .step-n {
+  color: var(--accent);
 }
 
 .step-when {
@@ -1609,6 +1752,10 @@ a:hover {
     grid-template-columns: 1fr;
   }
 
+  .steps-line {
+    display: none;
+  }
+
   .hero h1 {
     max-width: 16ch;
   }
@@ -1622,12 +1769,9 @@ a:hover {
     row-gap: 56px;
   }
 
-  .step:nth-child(2)::after {
-    display: none;
-  }
-
   .contact-grid,
   .studio-grid,
+  .chapter-block,
   .case-head {
     grid-template-columns: 1fr;
   }
@@ -1679,16 +1823,28 @@ a:hover {
     font-size: 1rem;
   }
 
-  .artifact-stage {
+  .scene {
     height: 380px;
   }
 
-  .layer-paper {
+  .scene-paper {
     inset: 10px 8% 20px 0;
   }
 
-  .layer-screen {
+  .scene-screen {
     inset: 30px 0 0 6%;
+  }
+
+  .hero-papers-stack {
+    height: 360px;
+  }
+
+  .hero-paper {
+    height: 290px;
+  }
+
+  .scene {
+    height: 410px;
   }
 
   .sticky {
@@ -1729,7 +1885,7 @@ a:hover {
     gap: 40px;
   }
 
-  .step::after {
+  .steps-line {
     display: none;
   }
 

@@ -1,6 +1,8 @@
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
-import HeroArtifact from '../components/HeroArtifact';
+import HeroPapers from '../components/HeroPapers';
+import ScrollStory from '../components/ScrollStory';
+import MethodSteps from '../components/MethodSteps';
 import BookingCalendar from '../components/BookingCalendar';
 
 const stayraModules = [
@@ -146,9 +148,11 @@ export default function Home() {
                 <a href="#trabajo" className="text-link">Ver el caso del hotel</a>
               </div>
             </div>
-            <HeroArtifact />
+            <HeroPapers />
           </div>
         </section>
+
+        <ScrollStory />
 
         <section id="trabajo" className="case">
           <div className="wrap">
@@ -223,16 +227,7 @@ export default function Home() {
         <section id="metodo" className="method">
           <div className="wrap">
             <h2>Cómo trabajamos</h2>
-            <ol className="steps">
-              {steps.map((s, i) => (
-                <li key={s.title} className="step">
-                  <span className="step-n" aria-hidden="true">{i + 1}</span>
-                  <h3>{s.title}</h3>
-                  <p className="step-when">{s.when}</p>
-                  <p>{s.text}</p>
-                </li>
-              ))}
-            </ol>
+            <MethodSteps steps={steps} />
           </div>
         </section>
 
