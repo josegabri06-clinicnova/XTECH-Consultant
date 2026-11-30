@@ -16,8 +16,8 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="wrap header-inner">
         <a href="/" className="wordmark" aria-label="XTech Consultant, inicio">
-          <img src="/favicon.svg" alt="" width="28" height="28" />
-          <span>XTech</span>
+          <img className="wm-symbol" src="/brand/xtech-symbol.svg" alt="" width="40" height="34" />
+          <img className="wm-type" src="/brand/xtech-wordmark.svg" alt="" width="84" height="30" />
         </a>
 
         <button

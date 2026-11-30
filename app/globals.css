@@ -2,31 +2,33 @@
    Tinta petróleo + verde azulado de marca. El color papel solo existe dentro de la ilustración de cabecera. */
 
 :root {
-  --ink: #10262c;
-  --ink-soft: #3d5459;
-  --petrol: #0f3b40;
-  --petrol-deep: #0b2d31;
-  --teal: #0b7a73;
-  --teal-dark: #08615b;
-  --signal: #4fe3c1;
-  --mist: #f6f8f7;
-  --mist-2: #e9efed;
-  --line: #d3dedb;
+  /* Colores tomados del logo oficial */
+  --ink: #121b2a;
+  --ink-soft: #4a5262;
+  --navy: #121b2a;
+  --navy-deep: #0c1320;
+  --accent: #4b4ae4;
+  --accent-dark: #3736c2;
+  --accent-on-dark: #a9a8ff;
+  --accent-tint: #e6e6fa;
+  --mist: #f6f6f1;
+  --mist-2: #ebebe4;
+  --line: #d9d9cf;
   --white: #ffffff;
-  --paper: #f3ecd9;
+  --paper: #f2ead3;
   --graphite: #3b3a36;
   --red-ink: #b8322a;
-  --on-dark: #e4eeec;
-  --on-dark-soft: #a9c2be;
+  --on-dark: #e8e9ee;
+  --on-dark-soft: #a7adbb;
 
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
   --font-body: 'Lora', Georgia, serif;
   --font-hand: 'Nothing You Could Do', 'Comic Sans MS', cursive;
 
   --radius-s: 8px;
   --radius-m: 14px;
   --radius-l: 22px;
-  --shadow-float: 0 30px 60px -30px rgba(16, 38, 44, 0.45), 0 2px 6px rgba(16, 38, 44, 0.06);
+  --shadow-float: 0 30px 60px -30px rgba(18, 27, 42, 0.45), 0 2px 6px rgba(18, 27, 42, 0.06);
   --section-space: clamp(72px, 10vw, 136px);
 }
 
@@ -91,17 +93,17 @@ h3 {
 }
 
 a {
-  color: var(--teal);
+  color: var(--accent);
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
 }
 
 a:hover {
-  color: var(--teal-dark);
+  color: var(--accent-dark);
 }
 
 :focus-visible {
-  outline: 3px solid var(--teal);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -164,7 +166,7 @@ a:hover {
 }
 
 .btn-solid:hover {
-  background: var(--teal-dark);
+  background: var(--accent-dark);
   color: var(--white);
 }
 
@@ -208,7 +210,7 @@ a:hover {
   font-weight: 600;
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-color: var(--teal);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
 }
 
@@ -217,7 +219,7 @@ a:hover {
   border: 0;
   padding: 0;
   font: inherit;
-  color: var(--teal);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.18em;
   cursor: pointer;
@@ -229,7 +231,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(246, 248, 247, 0.92);
+  background: rgba(246, 246, 241, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -254,8 +256,18 @@ a:hover {
   text-decoration: none;
 }
 
-.wordmark img {
-  border-radius: 7px;
+.wordmark {
+  gap: 12px;
+}
+
+.wordmark .wm-symbol {
+  height: 34px;
+  width: auto;
+}
+
+.wordmark .wm-type {
+  height: 30px;
+  width: auto;
 }
 
 .site-nav {
@@ -280,7 +292,7 @@ a:hover {
 }
 
 .site-nav ul a:hover {
-  color: var(--teal);
+  color: var(--accent);
 }
 
 .menu-toggle {
@@ -310,11 +322,11 @@ a:hover {
 }
 
 .hero h1 {
-  font-size: clamp(2.6rem, 5vw, 4.3rem);
-  line-height: 1;
+  font-size: clamp(2.6rem, 4.6vw, 4rem);
+  line-height: 1.02;
   font-weight: 800;
-  letter-spacing: -0.045em;
-  max-width: 14ch;
+  letter-spacing: -0.035em;
+  max-width: 15ch;
 }
 
 .lede {
@@ -365,12 +377,12 @@ a:hover {
 .artifact-tab[aria-selected='true']::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 3px;
-  background: var(--teal);
-  border-radius: 3px 3px 0 0;
+  left: 2px;
+  right: 2px;
+  bottom: -2px;
+  height: 5px;
+  background: var(--accent);
+  transform: skewX(-40deg);
 }
 
 .artifact-stage {
@@ -586,7 +598,7 @@ a:hover {
 }
 
 .ch-booking {
-  background: #2f5da8;
+  background: #2d7fc1;
 }
 
 .ch-expedia {
@@ -594,7 +606,7 @@ a:hover {
 }
 
 .ch-directa {
-  background: var(--teal);
+  background: var(--accent);
 }
 
 /* Agenda clínica */
@@ -640,7 +652,7 @@ a:hover {
 }
 
 .k-moved {
-  border-left-color: #2f5da8;
+  border-left-color: var(--accent);
 }
 
 .k-free .agenda-who {
@@ -688,7 +700,7 @@ a:hover {
   padding: 12px;
   border-radius: 10px;
   background: var(--mist);
-  border-top: 4px solid var(--teal);
+  border-top: 4px solid var(--accent);
 }
 
 .kds-order.is-late {
@@ -752,7 +764,7 @@ a:hover {
 .artifact-switch button[aria-pressed='true'] {
   background: var(--white);
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(16, 38, 44, 0.15);
+  box-shadow: 0 1px 3px rgba(18, 27, 42, 0.15);
 }
 
 .artifact-caption {
@@ -765,7 +777,7 @@ a:hover {
 /* ---------- Caso real ---------- */
 
 .case {
-  background: var(--petrol);
+  background: var(--navy);
   color: var(--on-dark);
   padding-block: var(--section-space);
 }
@@ -784,7 +796,7 @@ a:hover {
 .case-kicker {
   font-family: var(--font-display);
   font-weight: 600;
-  color: var(--signal);
+  color: var(--accent-on-dark);
   margin-bottom: 14px;
 }
 
@@ -807,7 +819,7 @@ a:hover {
 
 .module {
   padding-top: 20px;
-  border-top: 1px solid rgba(228, 238, 236, 0.22);
+  border-top: 1px solid rgba(232, 233, 238, 0.22);
 }
 
 .module dt {
@@ -827,7 +839,7 @@ a:hover {
 .case-next {
   margin-top: clamp(48px, 6vw, 80px);
   padding-top: 32px;
-  border-top: 1px solid rgba(228, 238, 236, 0.22);
+  border-top: 1px solid rgba(232, 233, 238, 0.22);
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
   line-height: 1.35;
@@ -837,7 +849,7 @@ a:hover {
 }
 
 .case-next a {
-  color: var(--signal);
+  color: var(--accent-on-dark);
   text-decoration-thickness: 2px;
 }
 
@@ -902,7 +914,7 @@ a:hover {
   grid-area: status;
   font-family: var(--font-display);
   font-weight: 600;
-  color: var(--teal);
+  color: var(--accent);
 }
 
 .pilot {
@@ -913,7 +925,7 @@ a:hover {
   margin-top: 56px;
   padding: clamp(28px, 4vw, 44px);
   border-radius: var(--radius-l);
-  background: #dceee9;
+  background: var(--accent-tint);
 }
 
 .pilot h3 {
@@ -990,7 +1002,7 @@ a:hover {
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.05em;
-  color: var(--teal);
+  color: var(--accent);
   margin-bottom: 18px;
 }
 
@@ -1008,7 +1020,7 @@ a:hover {
   margin: 6px 0 10px;
   font-family: var(--font-display);
   font-weight: 500;
-  color: var(--teal);
+  color: var(--accent);
 }
 
 .step p:last-child {
@@ -1087,7 +1099,7 @@ a:hover {
   flex: none;
   font-size: 1.5rem;
   font-weight: 400;
-  color: var(--teal);
+  color: var(--accent);
   transition: transform 0.2s;
 }
 
@@ -1105,7 +1117,7 @@ a:hover {
 
 .contact {
   padding-block: var(--section-space);
-  background: var(--petrol);
+  background: var(--navy);
   color: var(--on-dark);
 }
 
@@ -1133,11 +1145,11 @@ a:hover {
 }
 
 .contact-alt a {
-  color: var(--signal);
+  color: var(--accent-on-dark);
 }
 
 .contact :focus-visible {
-  outline-color: var(--signal);
+  outline-color: var(--accent-on-dark);
 }
 
 /* ---------- Reserva ---------- */
@@ -1151,7 +1163,7 @@ a:hover {
 }
 
 .booking :focus-visible {
-  outline-color: var(--teal);
+  outline-color: var(--accent);
 }
 
 .booking-loading {
@@ -1241,12 +1253,12 @@ a:hover {
 }
 
 .day:hover:not(:disabled) {
-  background: #cfe7e1;
+  background: var(--accent-tint);
 }
 
 .day:disabled {
   background: transparent;
-  color: #a8b6b3;
+  color: #a9aaa3;
   font-weight: 400;
   cursor: default;
 }
@@ -1289,11 +1301,11 @@ a:hover {
 }
 
 .slot:hover:not(:disabled) {
-  border-color: var(--teal);
+  border-color: var(--accent);
 }
 
 .slot:disabled {
-  color: #a8b6b3;
+  color: #a9aaa3;
   text-decoration: line-through;
   cursor: default;
 }
@@ -1355,8 +1367,8 @@ a:hover {
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(11, 122, 115, 0.18);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(75, 74, 228, 0.2);
 }
 
 .hp {
@@ -1380,7 +1392,7 @@ a:hover {
   width: 18px;
   height: 18px;
   margin-top: 3px;
-  accent-color: var(--teal);
+  accent-color: var(--accent);
 }
 
 .legal-note {
@@ -1415,7 +1427,7 @@ a:hover {
 /* ---------- Pie ---------- */
 
 .site-footer {
-  background: var(--petrol-deep);
+  background: var(--navy-deep);
   color: var(--on-dark-soft);
   padding-top: 64px;
   font-size: 0.98rem;
@@ -1428,12 +1440,10 @@ a:hover {
   padding-bottom: 48px;
 }
 
-.footer-name {
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--white);
-  margin-bottom: 10px;
+.footer-logo {
+  width: 150px;
+  height: auto;
+  margin-bottom: 18px;
 }
 
 .footer-col {
@@ -1458,12 +1468,12 @@ a:hover {
 
 .site-footer a:hover,
 .site-footer .link-button:hover {
-  color: var(--signal);
+  color: var(--accent-on-dark);
   text-decoration: underline;
 }
 
 .site-footer :focus-visible {
-  outline-color: var(--signal);
+  outline-color: var(--accent-on-dark);
 }
 
 .footer-base {
@@ -1473,7 +1483,7 @@ a:hover {
 
 .footer-base p {
   padding-top: 20px;
-  border-top: 1px solid rgba(228, 238, 236, 0.14);
+  border-top: 1px solid rgba(232, 233, 238, 0.14);
 }
 
 /* ---------- Cookies ---------- */

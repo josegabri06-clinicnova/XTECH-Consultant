@@ -6,7 +6,7 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap footer-inner">
         <div className="footer-brand">
-          <p className="footer-name">XTech Consultant</p>
+          <img className="footer-logo" src="/brand/xtech-logo-light.svg" alt="XTech Consultant" width="150" height="192" />
           <p>Software a medida y automatización.<br />Murcia, España.</p>
         </div>
         <div className="footer-col">

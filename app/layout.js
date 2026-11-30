@@ -1,9 +1,9 @@
 import './globals.css';
-import { Bricolage_Grotesque, Lora, Nothing_You_Could_Do } from 'next/font/google';
+import { Outfit, Lora, Nothing_You_Could_Do } from 'next/font/google';
 import CookieConsent from '../components/CookieConsent';
 import { empresa } from '../lib/empresa';
 
-const display = Bricolage_Grotesque({
+const display = Outfit({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-display',
@@ -40,17 +40,17 @@ export const metadata = {
     locale: 'es_ES',
   },
   twitter: { card: 'summary_large_image', title: 'XTech Consultant', description, images: ['/og-image.png'] },
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/favicon.svg', apple: '/brand/xtech-symbol.png' },
 };
 
-export const viewport = { themeColor: '#0F3B40' };
+export const viewport = { themeColor: '#121B2A' };
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   name: empresa.marca,
   url: empresa.web,
-  logo: `${empresa.web}/logo.svg`,
+  logo: `${empresa.web}/brand/xtech-consultant.png`,
   email: empresa.email,
   description,
   address: {
