@@ -10,14 +10,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
 
-// Progreso de una sección con contenido "sticky": 0 cuando su parte superior toca la de la
-// pantalla y 1 cuando su parte inferior llega a la de la pantalla.
-function stickyProgress(el) {
-  const r = el.getBoundingClientRect();
-  const span = r.height - window.innerHeight;
-  return span > 0 ? clamp(-r.top / span) : r.top < 0 ? 1 : 0;
-}
-
 // Un único bucle que lee el scroll y deja el resultado en el store (para la escena 3D)
 // y en variables CSS (para el texto). Sin JavaScript, cada sección se ve completa.
 export default function ScrollDirector() {
@@ -41,27 +33,42 @@ export default function ScrollDirector() {
     };
     window.addEventListener('pointermove', onPointer, { passive: true });
 
-    let raf = 0;
     let lastChapter = -1;
     let lastPaused = null;
     let lastService = -1;
+    const rects = (store.rects = {});
 
+    // Cada fotograma: primero se LEEN todas las posiciones (una sola vez) y después se
+    // ESCRIBE. La escena 3D usa las posiciones ya leídas (store.rects) y no vuelve a medir:
+    // así el navegador no recalcula el diseño varias veces por fotograma.
     const tick = () => {
-      raf = requestAnimationFrame(tick);
       const vh = window.innerHeight;
-
       const hero = document.querySelector('[data-hero]');
+      const story = document.querySelector('[data-story]');
+      const svcs = document.querySelectorAll('[data-service]');
+      const opaque = document.querySelectorAll('[data-opaque]');
+
+      // --- lectura
+      const heroR = hero && hero.getBoundingClientRect();
+      const storyR = story && story.getBoundingClientRect();
+      const svcR = store.serviceHover ? null : Array.from(svcs, (el) => el.getBoundingClientRect());
+      const opR = Array.from(opaque, (el) => el.getBoundingClientRect());
+      for (const name in store.anchors) rects[name] = store.anchors[name].getBoundingClientRect();
+      for (const name in rects) if (!store.anchors[name]) delete rects[name];
+      store.hotspotLayerRect = store.hotspotLayer ? store.hotspotLayer.getBoundingClientRect() : null;
+
+      // --- cálculo y escritura
       if (hero) {
-        const p = reduced ? 1 : stickyProgress(hero);
+        const span = heroR.height - vh;
+        const p = reduced ? 1 : span > 0 ? clamp(-heroR.top / span) : heroR.top < 0 ? 1 : 0;
         store.hero = p;
-        const r = hero.getBoundingClientRect();
-        store.heroExit = clamp(-(r.bottom - vh) / vh);
+        store.heroExit = clamp(-(heroR.bottom - vh) / vh);
         hero.style.setProperty('--p', p.toFixed(4));
       }
 
-      const story = document.querySelector('[data-story]');
       if (story) {
-        const p = stickyProgress(story);
+        const span = storyR.height - vh;
+        const p = span > 0 ? clamp(-storyR.top / span) : storyR.top < 0 ? 1 : 0;
         store.story = p;
         story.style.setProperty('--p', p.toFixed(4));
         const ch = Math.min(2, Math.floor(p * 3 * 0.999));
@@ -73,12 +80,10 @@ export default function ScrollDirector() {
       }
 
       // Servicio activo: el que está más cerca del centro (si no hay uno con el ratón encima).
-      const svcs = document.querySelectorAll('[data-service]');
-      if (svcs.length && !store.serviceHover) {
+      if (svcR && svcR.length) {
         let best = -1;
         let bestD = Infinity;
-        svcs.forEach((el, i) => {
-          const r = el.getBoundingClientRect();
+        svcR.forEach((r, i) => {
           const d = Math.abs(r.top + r.height / 2 - vh * 0.5);
           if (d < bestD) {
             bestD = d;
@@ -95,21 +100,19 @@ export default function ScrollDirector() {
       }
 
       // Pausar el render 3D cuando una sección opaca ocupa toda la pantalla.
-      let paused = false;
-      document.querySelectorAll('[data-opaque]').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.top <= 0 && r.bottom >= vh) paused = true;
-      });
+      const paused = opR.some((r) => r.top <= 0 && r.bottom >= vh);
       if (paused !== lastPaused) {
         lastPaused = paused;
         store.paused = paused;
         emit('paused');
       }
     };
+    // Va en el mismo reloj que el scroll suave, justo después de él.
+    gsap.ticker.add(tick);
     tick();
 
     return () => {
-      cancelAnimationFrame(raf);
+      gsap.ticker.remove(tick);
       window.removeEventListener('pointermove', onPointer);
       if (lenis) lenis.destroy();
     };
