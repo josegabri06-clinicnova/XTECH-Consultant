@@ -9,7 +9,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, PerformanceMonitor, RoundedBox, useGLTF, useTexture } from '@react-three/drei';
-import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
+import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import { easing } from 'maath';
 import { store, subscribe, emit } from '../../lib/scene-store';
 import { hotspots } from '../../lib/project-scenes';
@@ -35,7 +35,8 @@ const tmpRect = { x: 0, y: 0, w: 0, h: 0, d: 99 };
 function readAnchor(name, viewport, out = tmpRect) {
   const el = store.anchors[name];
   if (!el) return null;
-  const r = el.getBoundingClientRect();
+  // posiciones medidas por el director de scroll en este mismo fotograma
+  const r = store.rects?.[name] || el.getBoundingClientRect();
   const W = window.innerWidth;
   const H = window.innerHeight;
   out.x = ((r.left + r.width / 2) / W - 0.5) * viewport.width;
@@ -82,6 +83,27 @@ function followTo(obj, x, y, z, dt, smoothTime, viewport) {
   else easing.damp3(obj.position, [x, y, z], smoothTime, dt);
 }
 
+// Antes de que un objeto aparezca: decodifica sus imágenes, las sube a la GPU y compila
+// sus shaders en segundo plano. Así no hay tirones la primera vez que entra en pantalla.
+function useWarmup(ref, textures = []) {
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    let cancelled = false;
+    const decodes = textures.map((t) => (t?.image?.decode ? t.image.decode().catch(() => {}) : null));
+    Promise.all(decodes).then(() => {
+      if (cancelled || !ref.current) return;
+      textures.forEach((t) => t && gl.initTexture(t));
+      const done = gl.compileAsync ? gl.compileAsync(ref.current, camera, scene) : gl.compile(ref.current, camera, scene);
+      Promise.resolve(done).catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 // --------------------------------------------------------------------------- logo
 
 const EXPLODE = {
@@ -97,6 +119,7 @@ function Logo() {
   const pieces = useRef({});
   const follow = useAnchorFollower(['hero', 'services', 'contact']);
   const firstFrame = useRef(true);
+  const frames = useRef(0);
 
   const materials = useMemo(
     () => ({
@@ -186,8 +209,8 @@ function Logo() {
       m.scale.setScalar(1 - 0.3 * loose);
     }
 
-    if (firstFrame.current) {
-      firstFrame.current = false;
+    firstFrame.current = false;
+    if (!store.ready && ++frames.current > 3) {
       store.ready = true;
       emit('ready');
     }
@@ -261,7 +284,7 @@ function Chaos({ density = 1 }) {
           scale: 0.85 + r() * 0.5,
         };
       });
-      return { ...tp, items };
+      return { ...tp, items, c: new THREE.Color(tp.color) };
     });
   }, [density]);
 
@@ -281,7 +304,6 @@ function Chaos({ density = 1 }) {
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const cA = useMemo(() => new THREE.Color(), []);
-  const cB = useMemo(() => new THREE.Color(), []);
   const slate = useMemo(() => new THREE.Color(BRAND.slate), []);
   const indigo = useMemo(() => new THREE.Color(BRAND.indigo), []);
   const qFrom = useMemo(() => new THREE.Quaternion(), []);
@@ -330,9 +352,7 @@ function Chaos({ density = 1 }) {
         dummy.scale.setScalar(Math.max(s, 0.0001));
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);
-        cA.set(tp.color);
-        cB.copy(it.highlight ? indigo : slate);
-        cA.lerp(cB, smooth(0.3, 1, o));
+        cA.copy(tp.c).lerp(it.highlight ? indigo : slate, smooth(0.3, 1, o));
         mesh.setColorAt(i, cA);
       });
       mesh.instanceMatrix.needsUpdate = true;
@@ -376,6 +396,7 @@ function Diorama({ id, story, project }) {
     return new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
   }, [tex]);
   const geometry = nodes['diorama_' + id].geometry;
+  useWarmup(group, [tex]);
 
   useFrame((state, dt) => {
     const { viewport, clock } = state;
@@ -423,7 +444,7 @@ function Diorama({ id, story, project }) {
       const els = store.hotspotEls?.[project];
       const spots = hotspots[project];
       if (els && spots) {
-        const lr = store.hotspotLayer.getBoundingClientRect();
+        const lr = store.hotspotLayerRect || store.hotspotLayer.getBoundingClientRect();
         const W = window.innerWidth;
         const H = window.innerHeight;
         g.updateMatrixWorld();
@@ -470,6 +491,7 @@ function ServiceIcons() {
   const items = useRef([]);
   const ring = useRef({ a: 0 });
   const follow = useAnchorFollower(['services']);
+  useWarmup(group);
   const mats = useMemo(
     () => ({
       main: new THREE.MeshPhysicalMaterial({ color: BRAND.ceramic, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 }),
@@ -563,6 +585,7 @@ function ProjectFX() {
   const letters = useRef([]);
   const mix = useRef({ stayra: 0, clinicnova: 0, '4stancias': 0 });
   const v = useMemo(() => new THREE.Vector3(), []);
+  useWarmup(outer);
 
   const m = useMemo(
     () => ({
@@ -817,21 +840,49 @@ class Safe extends Component {
   }
 }
 
+// Lo que no se ve al principio se carga después, de uno en uno, cuando la portada ya va fluida.
+function useStagedLoad(total, first = 1500, gap = 900) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let timer;
+    let count = 0;
+    const next = () => {
+      count += 1;
+      setN(count);
+      if (count < total) timer = setTimeout(next, gap);
+    };
+    const start = () => {
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
+      timer = setTimeout(() => idle(next), first);
+    };
+    if (store.ready) start();
+    const unsub = subscribe((t) => t === 'ready' && start());
+    return () => {
+      clearTimeout(timer);
+      unsub();
+    };
+  }, [total, first, gap]);
+  return n;
+}
+
 export default function Experience() {
   const [mobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches);
-  const [dpr, setDpr] = useState(mobile ? 1.5 : 1.75);
+  const [dpr, setDpr] = useState(mobile ? 1.25 : 1.5);
   const [fx, setFx] = useState(!mobile);
+  // 0..6: iconos, maquetas (hotel, clínica, restaurante, apartamentos) y la sala de proyectos
+  const loaded = useStagedLoad(6);
 
   return (
     <Canvas
       className="world-canvas"
       dpr={[1, dpr]}
       camera={{ position: [0, 0, 12], fov: 35, near: 0.1, far: 60 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      eventSource={undefined}
+      gl={{ antialias: !fx, alpha: true, powerPreference: 'high-performance', stencil: false }}
       style={{ pointerEvents: 'none' }}
     >
       <PerformanceMonitor
+        ms={250}
+        iterations={6}
         onDecline={() => {
           setDpr(1);
           setFx(false);
@@ -849,28 +900,34 @@ export default function Experience() {
           <Chaos density={mobile ? 0.55 : 1} />
         </Suspense>
       </Safe>
-      <Safe>
-        <Suspense fallback={null}>
-          <ServiceIcons />
-        </Suspense>
-      </Safe>
-      {DIORAMAS.map((d) => (
-        <Safe key={d.id}>
+      {loaded >= 1 && (
+        <Safe>
           <Suspense fallback={null}>
-            <Diorama {...d} />
+            <ServiceIcons />
           </Suspense>
         </Safe>
-      ))}
-      <Safe>
-        <Suspense fallback={null}>
-          <ProjectFX />
-        </Suspense>
-      </Safe>
-      <Dust count={mobile ? 250 : 600} />
+      )}
+      {DIORAMAS.map(
+        (d, i) =>
+          loaded >= 2 + i && (
+            <Safe key={d.id}>
+              <Suspense fallback={null}>
+                <Diorama {...d} />
+              </Suspense>
+            </Safe>
+          )
+      )}
+      {loaded >= 6 && (
+        <Safe>
+          <Suspense fallback={null}>
+            <ProjectFX />
+          </Suspense>
+        </Safe>
+      )}
+      <Dust count={mobile ? 200 : 450} />
       {fx && (
-        <EffectComposer multisampling={4} disableNormalPass>
-          <Bloom mipmapBlur luminanceThreshold={0.92} luminanceSmoothing={0.1} intensity={0.85} radius={0.75} />
-          <Vignette offset={0.25} darkness={0.55} />
+        <EffectComposer multisampling={0} disableNormalPass>
+          <Bloom mipmapBlur levels={6} luminanceThreshold={0.92} luminanceSmoothing={0.1} intensity={0.85} radius={0.75} />
         </EffectComposer>
       )}
     </Canvas>
