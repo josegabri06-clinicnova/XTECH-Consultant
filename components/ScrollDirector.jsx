@@ -47,12 +47,15 @@ export default function ScrollDirector() {
       const story = document.querySelector('[data-story]');
       const svcs = document.querySelectorAll('[data-service]');
       const opaque = document.querySelectorAll('[data-opaque]');
+      const bodies = document.querySelectorAll('[data-project-body]');
+      const tabs = document.querySelectorAll('[data-project-tab]');
 
       // --- lectura
       const heroR = hero && hero.getBoundingClientRect();
       const storyR = story && story.getBoundingClientRect();
       const svcR = store.serviceHover ? null : Array.from(svcs, (el) => el.getBoundingClientRect());
       const opR = Array.from(opaque, (el) => el.getBoundingClientRect());
+      const bodyR = Array.from(bodies, (el) => el.getBoundingClientRect());
       for (const name in store.anchors) rects[name] = store.anchors[name].getBoundingClientRect();
       for (const name in rects) if (!store.anchors[name]) delete rects[name];
       store.hotspotLayerRect = store.hotspotLayer ? store.hotspotLayer.getBoundingClientRect() : null;
@@ -97,6 +100,26 @@ export default function ScrollDirector() {
         }
       } else if (store.serviceHover) {
         lastService = -1;
+      }
+
+      // Proyectos: el que cruza la línea de lectura es el activo; cada pestaña se rellena
+      // según lo leído de su proyecto.
+      if (bodyR.length) {
+        const line = vh * 0.55;
+        let idx = 0;
+        bodyR.forEach((r, i) => {
+          if (r.top < line) idx = i;
+          const read = clamp((line - r.top) / Math.max(1, r.height - vh * 0.25));
+          tabs[i]?.style.setProperty('--rp', read.toFixed(3));
+          if (r.top < vh * 0.85 && !bodies[i].classList.contains('is-in')) bodies[i].classList.add('is-in');
+        });
+        const id = bodies[idx].dataset.projectBody;
+        if (id !== store.activeProject) {
+          store.activeProject = id;
+          store.projectSpin = 0;
+          store.projectChangedAt = performance.now();
+          emit('project');
+        }
       }
 
       // Pausar el render 3D cuando una sección opaca ocupa toda la pantalla.

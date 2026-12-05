@@ -37,6 +37,7 @@ function readAnchor(name, viewport, out = tmpRect) {
   if (!el) return null;
   // posiciones medidas por el director de scroll en este mismo fotograma
   const r = store.rects?.[name] || el.getBoundingClientRect();
+  if (!r.width || !r.height) return null; // hueco oculto (p. ej. el de móvil en escritorio)
   const W = window.innerWidth;
   const H = window.innerHeight;
   out.x = ((r.left + r.width / 2) / W - 0.5) * viewport.width;
@@ -388,7 +389,7 @@ function Diorama({ id, story, project }) {
   const appear = useRef({ v: 0 });
   const spin = useRef({ v: 0 });
   const hv = useMemo(() => new THREE.Vector3(), []);
-  const follow = useAnchorFollower(['story', 'projects']);
+  const follow = useAnchorFollower(project ? ['story', 'projects', `projects:${project}`] : ['story']);
   const material = useMemo(() => {
     tex.flipY = false;
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -400,7 +401,8 @@ function Diorama({ id, story, project }) {
 
   useFrame((state, dt) => {
     const { viewport, clock } = state;
-    const { name, rect, near } = follow(viewport, (n) => (n === 'story' ? story !== null : project !== null));
+    const { name: anchorName, rect, near } = follow(viewport, (n) => (n === 'story' ? story !== null : project !== null));
+    const name = anchorName.startsWith('projects') ? 'projects' : anchorName;
     const g = group.current;
     if (!rect) return;
     const wanted =
@@ -415,7 +417,7 @@ function Diorama({ id, story, project }) {
     }
     if (name === 'projects' && wanted) store.dioramaYaw = inner.current.rotation.y;
     // La maqueta (base de 4.4 con edificios) ocupa unas 6.4 × 5.4 unidades en esta vista.
-    const fit = (name === 'projects' ? Math.min(rect.w / 8.2, rect.h / 7.2) : Math.min(rect.w / 7.0, rect.h / 5.8)) * rect.scale;
+    const fit = (name === 'projects' ? Math.min(rect.w / 7.4, rect.h / 6.6) : Math.min(rect.w / 7.0, rect.h / 5.8)) * rect.scale;
     followTo(g, rect.x, rect.y, 0, dt, 0.2, viewport);
     g.scale.setScalar(fit * (0.6 + 0.4 * a));
     const t = clock.elapsedTime;
@@ -573,7 +575,7 @@ function bezier(out, a, c, b, u) {
 function ProjectFX() {
   const props = useGLTF('/3d/props.glb').nodes;
   const icons = useGLTF('/3d/icons.glb').nodes;
-  const follow = useAnchorFollower(['projects']);
+  const follow = useAnchorFollower(['projects', 'projects:stayra', 'projects:clinicnova', 'projects:4stancias']);
   const outer = useRef();
   const tilt = useRef();
   const yawG = useRef();
@@ -611,12 +613,12 @@ function ProjectFX() {
   useFrame((state, dt) => {
     const { viewport, clock } = state;
     const t = clock.elapsedTime;
-    const { rect, near } = follow(viewport);
+    const { rect, near } = follow(viewport, (n) => n === 'projects' || n === `projects:${store.activeProject}`);
     const o = outer.current;
     if (!rect) return;
     o.visible = near;
     if (!near) return;
-    const fit = Math.min(rect.w / 8.2, rect.h / 7.2) * rect.scale;
+    const fit = Math.min(rect.w / 7.4, rect.h / 6.6) * rect.scale;
     followTo(o, rect.x, rect.y, 0, dt, 0.2, viewport);
     o.scale.setScalar(fit);
     tilt.current.rotation.x = 0.42 - store.pointer.y * 0.06;
