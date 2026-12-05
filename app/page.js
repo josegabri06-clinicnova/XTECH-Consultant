@@ -11,7 +11,8 @@ import MethodSteps from '../components/MethodSteps';
 import Calculator from '../components/Calculator';
 import BookingCalendar from '../components/BookingCalendar';
 import ContactStage from '../components/ContactStage';
-import { method, faq } from '../lib/content';
+import Faq from '../components/Faq';
+import { method } from '../lib/content';
 import { empresa } from '../lib/empresa';
 
 // Home en 3D. El lienzo de <World /> está fijo detrás de todo; las secciones oscuras son
@@ -44,19 +45,7 @@ export default function Home() {
 
             <Calculator />
 
-            <section id="faq" className="faq" aria-labelledby="faq-titulo">
-              <div className="wrap faq-grid">
-                <h2 id="faq-titulo">Costes, plazos y otras dudas.</h2>
-                <div className="faq-list">
-                  {faq.map((f) => (
-                    <details key={f.q} className="faq-item">
-                      <summary>{f.q}</summary>
-                      <p>{f.a}</p>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            </section>
+            <Faq />
           </div>
 
           <section id="contacto" className="contact contact-3d" aria-labelledby="contacto-titulo">
