@@ -122,6 +122,10 @@ export default function ScrollDirector() {
         }
       }
 
+      // Cabecera sólida sobre las secciones claras
+      const header = document.querySelector('.site-header');
+      if (header) header.classList.toggle('is-solid', opR.some((r) => r.top <= 72 && r.bottom >= 0));
+
       // Pausar el render 3D cuando una sección opaca ocupa toda la pantalla.
       const paused = opR.some((r) => r.top <= 0 && r.bottom >= vh);
       if (paused !== lastPaused) {
