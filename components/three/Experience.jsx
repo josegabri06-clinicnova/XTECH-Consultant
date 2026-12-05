@@ -8,10 +8,11 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor, useGLTF, useTexture } from '@react-three/drei';
+import { Environment, Lightformer, PerformanceMonitor, RoundedBox, useGLTF, useTexture } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { easing } from 'maath';
 import { store, subscribe, emit } from '../../lib/scene-store';
+import { hotspots } from '../../lib/project-scenes';
 
 const BRAND = {
   ceramic: '#EEEEE8',
@@ -365,6 +366,8 @@ function Diorama({ id, story, project }) {
   const group = useRef();
   const inner = useRef();
   const appear = useRef({ v: 0 });
+  const spin = useRef({ v: 0 });
+  const hv = useMemo(() => new THREE.Vector3(), []);
   const follow = useAnchorFollower(['story', 'projects']);
   const material = useMemo(() => {
     tex.flipY = false;
@@ -386,23 +389,59 @@ function Diorama({ id, story, project }) {
     g.visible = a > 0.01;
     if (!g.visible) {
       g.position.set(rect.x, rect.y, 0);
+      store.hotspotEls?.[project]?.forEach((el) => el?.classList.remove('is-visible'));
       return;
     }
+    if (name === 'projects' && wanted) store.dioramaYaw = inner.current.rotation.y;
     // La maqueta (base de 4.4 con edificios) ocupa unas 6.4 × 5.4 unidades en esta vista.
-    const fit = Math.min(rect.w / 7.0, rect.h / 5.8) * rect.scale;
+    const fit = (name === 'projects' ? Math.min(rect.w / 8.2, rect.h / 7.2) : Math.min(rect.w / 7.0, rect.h / 5.8)) * rect.scale;
     followTo(g, rect.x, rect.y, 0, dt, 0.2, viewport);
     g.scale.setScalar(fit * (0.6 + 0.4 * a));
     const t = clock.elapsedTime;
+    const inProjects = name === 'projects';
+    if (inProjects) {
+      // giro: lento y continuo + lo que arrastre el usuario (amortiguado)
+      easing.damp(spin.current, 'v', store.projectSpin || 0, 0.25, dt);
+    }
     const turn =
-      name === 'story' ? (store.story * 3 - store.chapter - 0.5) * 0.5 : store.reduced ? 0 : Math.sin(t * 0.2) * 0.35;
+      name === 'story'
+        ? (store.story * 3 - store.chapter - 0.5) * 0.5
+        : store.reduced
+        ? spin.current.v
+        : Math.sin(t * 0.18) * 0.3 + spin.current.v;
     inner.current.rotation.set(
       0.42 - store.pointer.y * 0.06,
-      -Math.PI / 4 + turn + store.pointer.x * 0.2 + (1 - a) * 1.6,
+      -Math.PI / 4 + turn + store.pointer.x * (inProjects ? 0.08 : 0.2) + (1 - a) * 2.2,
       0
     );
-    inner.current.position.y = -0.9 - (1 - a) * 1.2;
+    inner.current.position.y = -0.9 - (1 - a) * 2.2;
     material.opacity = a;
     material.transparent = a < 0.999;
+
+    // Puntos interactivos: de coordenadas de la maqueta a píxeles de la sala de proyectos.
+    if (inProjects && project && store.hotspotLayer) {
+      const els = store.hotspotEls?.[project];
+      const spots = hotspots[project];
+      if (els && spots) {
+        const lr = store.hotspotLayer.getBoundingClientRect();
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        g.updateMatrixWorld();
+        spots.forEach((sp, i) => {
+          const el = els[i];
+          if (!el || !el.isConnected) return;
+          hv.set(sp.p[0], sp.p[2], -sp.p[1]);
+          inner.current.localToWorld(hv);
+          hv.project(state.camera);
+          const x = (hv.x * 0.5 + 0.5) * W - lr.left;
+          const y = (-hv.y * 0.5 + 0.5) * H - lr.top;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+          const vis = a > 0.85 && wanted;
+          el.classList.toggle('is-visible', vis);
+          el.classList.toggle('is-flip', x > lr.width * 0.6);
+        });
+      }
+    }
   });
 
   return (
@@ -493,6 +532,220 @@ function ServiceIcons() {
     </group>
   );
 }
+
+
+// --------------------------------------------------------------------------- sala de proyectos: plataforma y actividad
+
+const CHANNELS = ['#2C5BD9', '#F5C518', '#FF5A5F', '#1FA0A0', BRAND.indigo]; // Booking, Expedia, Airbnb, Vrbo, directa
+
+function bezier(out, a, c, b, u) {
+  const k = 1 - u;
+  out.set(
+    k * k * a[0] + 2 * k * u * c[0] + u * u * b[0],
+    k * k * a[1] + 2 * k * u * c[1] + u * u * b[1],
+    k * k * a[2] + 2 * k * u * c[2] + u * u * b[2]
+  );
+  return out;
+}
+
+function ProjectFX() {
+  const props = useGLTF('/3d/props.glb').nodes;
+  const icons = useGLTF('/3d/icons.glb').nodes;
+  const follow = useAnchorFollower(['projects']);
+  const outer = useRef();
+  const tilt = useRef();
+  const yawG = useRef();
+  const table = useRef();
+  const pulses = useRef([]);
+  const chips = useRef([]);
+  const bubbles = useRef([]);
+  const pins = useRef([]);
+  const letters = useRef([]);
+  const mix = useRef({ stayra: 0, clinicnova: 0, '4stancias': 0 });
+  const v = useMemo(() => new THREE.Vector3(), []);
+
+  const m = useMemo(
+    () => ({
+      disc: new THREE.MeshStandardMaterial({ color: '#121a2c', roughness: 0.35, metalness: 0.7 }),
+      ring: new THREE.MeshBasicMaterial({ color: new THREE.Color(BRAND.indigoLight).multiplyScalar(2.2), toneMapped: false }),
+      tick: new THREE.MeshBasicMaterial({ color: new THREE.Color(BRAND.indigoLight).multiplyScalar(1.4), toneMapped: false }),
+      pulse: [0, 1].map(
+        () => new THREE.MeshBasicMaterial({ color: new THREE.Color(BRAND.indigoLight).multiplyScalar(2), transparent: true, opacity: 0, toneMapped: false, depthWrite: false })
+      ),
+      chips: CHANNELS.map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, roughness: 0.35 })),
+      white: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 }),
+      green: new THREE.MeshStandardMaterial({ color: '#25D366', emissive: '#25D366', emissiveIntensity: 0.4, roughness: 0.4 }),
+      bubbleW: new THREE.MeshStandardMaterial({ color: '#F2F2EC', roughness: 0.4 }),
+      pin: new THREE.MeshPhysicalMaterial({ color: BRAND.ceramic, roughness: 0.3, clearcoat: 1 }),
+      pinAcc: new THREE.MeshStandardMaterial({ color: BRAND.indigo, emissive: BRAND.indigo, emissiveIntensity: 1.6 }),
+      envelope: new THREE.MeshStandardMaterial({ color: '#F2EAD3', roughness: 0.6 }),
+    }),
+    []
+  );
+
+  const ticks = useMemo(() => Array.from({ length: 60 }, (_, i) => (i / 60) * Math.PI * 2), []);
+
+  useFrame((state, dt) => {
+    const { viewport, clock } = state;
+    const t = clock.elapsedTime;
+    const { rect, near } = follow(viewport);
+    const o = outer.current;
+    if (!rect) return;
+    o.visible = near;
+    if (!near) return;
+    const fit = Math.min(rect.w / 8.2, rect.h / 7.2) * rect.scale;
+    followTo(o, rect.x, rect.y, 0, dt, 0.2, viewport);
+    o.scale.setScalar(fit);
+    tilt.current.rotation.x = 0.42 - store.pointer.y * 0.06;
+    yawG.current.rotation.y = store.dioramaYaw ?? -Math.PI / 4;
+    table.current.rotation.y = t * 0.15;
+
+    // pulso al cambiar de proyecto y uno suave cada pocos segundos
+    const since = (performance.now() - (store.projectChangedAt || -1e9)) / 1000;
+    pulses.current.forEach((r, i) => {
+      if (!r) return;
+      const ph = since < 1.6 ? clamp01((since - i * 0.18) / 1.2) : ((t * 0.33 + i * 0.5) % 1);
+      const strong = since < 1.6 ? 1 : 0.35;
+      r.scale.setScalar(1 + ph * 0.9);
+      m.pulse[i].opacity = (1 - ph) * strong;
+    });
+
+    for (const id of Object.keys(mix.current)) {
+      const target = store.activeProject === id ? 1 : 0;
+      mix.current[id] += (target - mix.current[id]) * (1 - Math.exp(-dt * 5));
+    }
+    const yaw = yawG.current.rotation.y;
+
+    // Stayra: reservas de cada canal que vuelan hasta el hotel
+    const ms = mix.current.stayra;
+    chips.current.forEach((c, i) => {
+      if (!c) return;
+      c.visible = ms > 0.02;
+      if (!c.visible) return;
+      const u = (t / 3.2 + i / CHANNELS.length) % 1;
+      const ang = (i / CHANNELS.length) * Math.PI * 2 + 0.6;
+      const a = [Math.cos(ang) * 4.4, 2.4 + Math.sin(i * 2.1) * 0.4, Math.sin(ang) * 4.4];
+      const b = [0, 1.5, 0.2];
+      const ctl = [a[0] * 0.55, 3.6, a[2] * 0.55];
+      bezier(v, a, ctl, b, u);
+      c.position.copy(v);
+      const sc = Math.min(1, u / 0.12) * Math.min(1, (1 - u) / 0.18) * ms;
+      c.scale.setScalar(Math.max(sc, 0.0001) * 0.8);
+      c.rotation.set(-0.42 + Math.sin(t * 0.9 + i) * 0.15, Math.sin(t + i) * 0.35, Math.sin(t * 1.3 + i) * 0.12);
+    });
+
+    // ClinicNova: mensajes de WhatsApp que salen de la clínica
+    const mc = mix.current.clinicnova;
+    bubbles.current.forEach((b, i) => {
+      if (!b) return;
+      b.visible = mc > 0.02;
+      if (!b.visible) return;
+      const u = (t / 3.6 + i / 6) % 1;
+      const side = i % 2 ? 1 : -1;
+      b.position.set(-0.6 + side * (0.35 + u * 0.9), 2.3 + u * 1.5, -0.38 + Math.sin(i * 1.7) * 0.4);
+      const pop = u < 0.12 ? 1.25 * Math.sin((u / 0.12) * Math.PI * 0.5 + 0.0) : 1;
+      const sc = Math.min(pop, (1 - u) / 0.2, 1.15) * mc;
+      b.scale.setScalar(Math.max(sc, 0.0001) * 0.75);
+      // de cara a la cámara: deshacer el giro de la maqueta y la inclinación de la plataforma
+      b.rotation.set(Math.PI / 2 - 0.42, -yaw, side * 0.1, 'YXZ');
+    });
+
+    // 4 Stancias: chinchetas sobre las viviendas y consultas que llegan
+    const ma = mix.current['4stancias'];
+    pins.current.forEach((pn, i) => {
+      if (!pn) return;
+      pn.visible = ma > 0.02;
+      if (!pn.visible) return;
+      const drop = clamp01(ma * 1.4 - i * 0.15);
+      pn.position.y = PIN_POS[i][1] + 0.25 + Math.sin(t * 2 + i) * 0.08 + (1 - drop) * 2.5;
+      pn.rotation.y = t * 1.2 + i;
+      pn.scale.setScalar(0.32 * drop + 0.0001);
+    });
+    letters.current.forEach((l, i) => {
+      if (!l) return;
+      l.visible = ma > 0.02;
+      if (!l.visible) return;
+      const u = (t / 3 + i / 3) % 1;
+      const ang = -2.2 + i * 0.9;
+      bezier(v, [Math.cos(ang) * 4.4, 2.6, Math.sin(ang) * 4.4], [Math.cos(ang) * 2.6, 3.6, Math.sin(ang) * 2.6], [1.45, 0.6, -0.5], u);
+      l.position.copy(v);
+      const sc = Math.min(1, u / 0.12) * Math.min(1, (1 - u) / 0.15) * ma;
+      l.scale.setScalar(Math.max(sc, 0.0001) * 0.75);
+      l.rotation.set(-0.5, -ang, 0.2);
+    });
+  });
+
+  return (
+    <group ref={outer} visible={false}>
+      <group ref={tilt} position={[0, -0.9, 0]}>
+        {/* plataforma giratoria */}
+        <mesh position={[0, -0.62, 0]} material={m.disc}>
+          <cylinderGeometry args={[3.35, 3.5, 0.14, 96]} />
+        </mesh>
+        <group ref={table} position={[0, -0.54, 0]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]} material={m.ring}>
+            <torusGeometry args={[3.42, 0.02, 8, 180]} />
+          </mesh>
+          {ticks.map((a, i) => (
+            <mesh key={i} position={[Math.cos(a) * 3.2, 0, Math.sin(a) * 3.2]} rotation={[0, -a, 0]} material={m.tick}>
+              <boxGeometry args={[i % 5 ? 0.12 : 0.28, 0.01, 0.025]} />
+            </mesh>
+          ))}
+        </group>
+        {[0, 1].map((i) => (
+          <mesh key={i} ref={(r) => (pulses.current[i] = r)} position={[0, -0.55, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.pulse[i]}>
+            <torusGeometry args={[3.45, 0.015, 6, 160]} />
+          </mesh>
+        ))}
+
+        {/* Stayra: reservas entrando desde los canales */}
+        {CHANNELS.map((c, i) => (
+          <group key={c} ref={(r) => (chips.current[i] = r)} visible={false}>
+            <RoundedBox args={[0.62, 0.38, 0.07]} radius={0.05} smoothness={3} material={m.chips[i]} />
+            <mesh position={[-0.06, 0.05, 0.04]} material={m.white}>
+              <boxGeometry args={[0.34, 0.05, 0.01]} />
+            </mesh>
+            <mesh position={[-0.12, -0.06, 0.04]} material={m.white}>
+              <boxGeometry args={[0.22, 0.04, 0.01]} />
+            </mesh>
+          </group>
+        ))}
+
+        <group ref={yawG}>
+          {/* ClinicNova: mensajes */}
+          {Array.from({ length: 6 }, (_, i) => (
+            <mesh
+              key={i}
+              ref={(r) => (bubbles.current[i] = r)}
+              geometry={props.prop_bubble.geometry}
+              material={i % 2 ? m.bubbleW : m.green}
+              visible={false}
+            />
+          ))}
+          {/* 4 Stancias: chinchetas sobre las viviendas */}
+          {PIN_POS.map((pp, i) => (
+            <group key={i} ref={(r) => (pins.current[i] = r)} position={pp} visible={false}>
+              <mesh geometry={icons.icon_route_main.geometry} material={m.pin} position={icons.icon_route_main.position} />
+              <mesh geometry={icons.icon_route_accent.geometry} material={m.pinAcc} position={icons.icon_route_accent.position} />
+            </group>
+          ))}
+        </group>
+
+        {/* 4 Stancias: consultas que llegan */}
+        {[0, 1, 2].map((i) => (
+          <mesh key={i} ref={(r) => (letters.current[i] = r)} geometry={props.prop_envelope.geometry} material={m.envelope} visible={false} />
+        ))}
+      </group>
+    </group>
+  );
+}
+
+// Encima de la azotea y de los balcones (coordenadas three.js de la maqueta de apartamentos)
+const PIN_POS = [
+  [-1.1, 3.1, -1.0],
+  [0.35, 3.1, -1.0],
+  [1.45, 2.4, -1.1],
+];
 
 // --------------------------------------------------------------------------- polvo de fondo
 
@@ -608,6 +861,11 @@ export default function Experience() {
           </Suspense>
         </Safe>
       ))}
+      <Safe>
+        <Suspense fallback={null}>
+          <ProjectFX />
+        </Suspense>
+      </Safe>
       <Dust count={mobile ? 250 : 600} />
       {fx && (
         <EffectComposer multisampling={4} disableNormalPass>
