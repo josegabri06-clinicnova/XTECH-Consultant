@@ -1510,3 +1510,373 @@ html:not(.js-3d) .v3-text {
   pointer-events: none;
   background: radial-gradient(ellipse 85% 80% at 50% 45%, transparent 55%, rgba(4, 7, 14, 0.55) 100%);
 }
+
+/* =====================================================================
+   Proyectos · recorrido con scroll
+   ===================================================================== */
+
+.p5 {
+  padding-block: var(--section-space);
+  position: relative;
+}
+
+.p5 :focus-visible {
+  outline-color: var(--accent-on-dark);
+}
+
+.p5-grid {
+  margin-top: clamp(32px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.p5-side {
+  position: sticky;
+  top: 84px;
+  height: calc(100vh - 104px);
+  height: calc(100svh - 104px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Pestañas con barra de lectura */
+.p5-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.p5-tab {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 233, 238, 0.1);
+  background: rgba(14, 21, 36, 0.8);
+  color: var(--on-dark-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.5s var(--ease-out), background-color 0.5s var(--ease-out), transform 0.4s var(--ease-out);
+}
+
+.p5-tab:hover {
+  transform: translateY(-2px);
+  border-color: var(--glass-line);
+}
+
+.p5-tab-n {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.p5-tab-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--on-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p5-tab-track {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 9px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(232, 233, 238, 0.1);
+  overflow: hidden;
+}
+
+.p5-tab-track b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-on-dark));
+  transform-origin: left;
+  transform: scaleX(var(--rp, 0));
+}
+
+.p5-tab[aria-current='true'] {
+  border-color: rgba(140, 139, 255, 0.45);
+  background: linear-gradient(140deg, rgba(75, 74, 228, 0.34), rgba(14, 21, 36, 0.85));
+  box-shadow: 0 18px 50px -24px rgba(75, 74, 228, 0.9);
+}
+
+.p5-tab[aria-current='true'] .p5-tab-name {
+  color: var(--white);
+}
+
+.p5-tab[aria-current='true'] .p5-tab-n {
+  color: var(--accent-on-dark);
+}
+
+/* Maqueta */
+.p5-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.p5-stage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.p5-stage-wrap.is-dragging .p5-stage {
+  cursor: grabbing;
+}
+
+.p5-stage-wrap .p4-hint {
+  right: 8px;
+  bottom: 8px;
+}
+
+.p5-counter {
+  position: absolute;
+  left: 4px;
+  top: 14px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--on-dark-soft);
+  pointer-events: none;
+  animation: p4-up 0.8s var(--ease-out) both;
+}
+
+.p5-counter span {
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--white);
+}
+
+.p5-counter em {
+  display: block;
+  font-style: normal;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-on-dark);
+}
+
+.p5-stage-m {
+  display: none;
+}
+
+/* Cada proyecto */
+.p5-body {
+  display: grid;
+  gap: clamp(28px, 3.5vw, 40px);
+  padding-top: 8px;
+  padding-bottom: clamp(80px, 14vh, 160px);
+}
+
+.p5-body + .p5-body {
+  padding-top: clamp(40px, 8vh, 80px);
+  border-top: 1px solid rgba(232, 233, 238, 0.08);
+}
+
+.p5-top .p4-name {
+  margin-top: 10px;
+}
+
+.p5-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 24px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: rgba(75, 74, 228, 0.25);
+  font-size: 0.8rem;
+  color: var(--white);
+}
+
+.p5-ps {
+  display: grid;
+  gap: 14px;
+}
+
+.p5-body .p4-flow ol {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 28px;
+}
+
+.p5-body .p4-flow ol::before {
+  display: none;
+}
+
+.p5-more {
+  display: grid;
+  gap: 4px;
+}
+
+.p5-more .p4-stack {
+  margin-top: 14px;
+}
+
+/* Adelanto del siguiente proyecto */
+.p5-next {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: clamp(24px, 3vw, 34px);
+  padding-right: 90px;
+  border-radius: var(--radius-l);
+  border: 1px solid rgba(140, 139, 255, 0.35);
+  background:
+    radial-gradient(ellipse 60% 120% at 100% 50%, rgba(75, 74, 228, 0.45), transparent 70%),
+    rgba(14, 21, 36, 0.9);
+  color: var(--on-dark);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.5s var(--ease-out), border-color 0.4s;
+}
+
+.p5-next:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-on-dark);
+  color: var(--on-dark);
+}
+
+.p5-next-label {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-on-dark);
+}
+
+.p5-next-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--white);
+}
+
+.p5-next-tag {
+  color: var(--on-dark-soft);
+  font-size: 0.98rem;
+}
+
+.p5-next-arrow {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--white);
+  font-size: 1.3rem;
+  box-shadow: var(--glow);
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% { transform: translateY(5px); }
+}
+
+.p5-next-end .p5-next-arrow {
+  animation-name: nudge;
+}
+
+/* Las animaciones de cada proyecto arrancan cuando entra en pantalla */
+.js-3d .p5-body:not(.is-in) *,
+.js-3d .p5-body:not(.is-in) *::before {
+  animation-play-state: paused !important;
+}
+
+.p5-top > * {
+  animation: p4-up 0.9s var(--ease-out) both;
+}
+
+.p5-top > :nth-child(2) { animation-delay: 0.08s; }
+.p5-top > :nth-child(3) { animation-delay: 0.16s; }
+.p5-top > :nth-child(4) { animation-delay: 0.24s; }
+
+.p5-more,
+.p5-next {
+  animation: p4-up 0.9s var(--ease-out) 0.2s both;
+}
+
+.p5-next .p5-next-arrow {
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+.p5 .pilot {
+  margin-top: 0;
+  background: linear-gradient(120deg, rgba(75, 74, 228, 0.35), rgba(14, 21, 36, 0.9));
+  border: 1px solid var(--glass-line);
+}
+
+/* Móvil: pestañas fijas arriba y la maqueta dentro de cada proyecto */
+@media (max-width: 960px) {
+  .p5-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .p5-side {
+    top: 64px;
+    height: auto;
+    z-index: 5;
+    padding: 8px 0;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    background: linear-gradient(180deg, rgba(8, 13, 24, 0.96) 70%, rgba(8, 13, 24, 0));
+  }
+
+  .p5-stage-wrap {
+    display: none;
+  }
+
+  .p5-tab {
+    flex-direction: column;
+    gap: 0;
+    padding: 10px 12px 16px;
+  }
+
+  .p5-tab-name {
+    font-size: 0.92rem;
+  }
+
+  .p5-stage-m {
+    display: block;
+    height: 46vh;
+    margin-inline: -20px;
+  }
+
+  .p5-body + .p5-body {
+    padding-top: 24px;
+  }
+
+  .p5-next {
+    padding-right: 76px;
+  }
+
+  .p5-next-arrow {
+    right: 18px;
+  }
+}
