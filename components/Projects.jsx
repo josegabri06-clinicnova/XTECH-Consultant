@@ -2,11 +2,16 @@
 
 import { useState } from 'react';
 import { projects } from '../lib/content';
+import { anchorRef, store } from '../lib/scene-store';
 
 // Selección de proyectos: del problema al resultado. Sin cifras ni testimonios que no sean reales.
 export default function Projects() {
   const [active, setActive] = useState(projects[0].id);
   const p = projects.find((x) => x.id === active);
+  const choose = (id) => {
+    setActive(id);
+    store.activeProject = id;
+  };
 
   return (
     <section id="proyectos" className="projects" aria-labelledby="proyectos-titulo">
@@ -23,7 +28,7 @@ export default function Projects() {
                 aria-selected={x.id === active}
                 aria-controls="proyecto-panel"
                 className="projects-tab"
-                onClick={() => setActive(x.id)}
+                onClick={() => choose(x.id)}
               >
                 {x.name}
               </button>
@@ -31,6 +36,11 @@ export default function Projects() {
           </div>
         </div>
 
+        <div className="p3-grid">
+        <div className="p3-stage-col" aria-hidden="true">
+          <div className="p3-stage" ref={anchorRef('projects')} />
+          <p className="p3-caption">{p.name} · {p.tag}</p>
+        </div>
         <article id="proyecto-panel" role="tabpanel" aria-labelledby={`tab-${p.id}`} className="project" key={p.id}>
           <header className="project-top">
             <p className="project-tag">
@@ -82,12 +92,13 @@ export default function Projects() {
             </div>
           </div>
         </article>
+        </div>
 
         <aside className="pilot">
           <h3>Programa piloto para clínicas y restaurantes</h3>
           <p>
-            Buscamos los primeros negocios que usen ClinicNova y GastroNova. Lo instalamos en condiciones especiales y lo
-            ajustamos a tu forma de trabajar a cambio de tu opinión sincera mientras lo usas.
+            Abrimos plazas para ClinicNova y GastroNova: lo instalamos en condiciones especiales y lo ajustamos a tu forma
+            de trabajar a cambio de tu opinión sincera mientras lo usas.
           </p>
           <a href="#contacto" className="btn btn-light">Quiero ser piloto</a>
         </aside>

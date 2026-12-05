@@ -1,4 +1,5 @@
 import './globals.css';
+import './world.css';
 import { Outfit, Lora, Nothing_You_Could_Do } from 'next/font/google';
 import CookieConsent from '../components/CookieConsent';
 import { empresa } from '../lib/empresa';

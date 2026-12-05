@@ -6,3 +6,5 @@ scratch_deck/
 xtech_pitch_deck.pptx
 .next/
 .npm-cache/
+blender/__pycache__/
+*.blend1
