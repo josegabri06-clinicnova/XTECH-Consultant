@@ -500,22 +500,31 @@ html.lenis body {
 .js-3d .s3-screen {
   display: block;
   position: absolute;
-  left: -5%;
-  bottom: 3%;
-  width: min(300px, 44%);
+  left: -2%;
+  bottom: 2%;
+  /* La pantalla se maqueta siempre a su tamaño real (480 × 360) y se reduce entera
+     con scale: así nunca se corta ni se descoloca su contenido. */
+  width: 480px;
+  height: 360px;
+  --s: 0.76;
+  transform-origin: bottom left;
   opacity: 0;
-  transform: translateY(30px) rotate(-2deg) scale(0.94);
+  transform: translateY(30px) rotate(-2deg) scale(calc(var(--s) * 0.94));
   transition: opacity 0.7s var(--ease-out), transform 0.9s var(--ease-out);
-  
-  font-size: 0.82rem;
 }
 
 .js-3d .s3[data-chapter='0'] .s3-screen[data-index='0'],
 .js-3d .s3[data-chapter='1'] .s3-screen[data-index='1'],
 .js-3d .s3[data-chapter='2'] .s3-screen[data-index='2'] {
   opacity: 1;
-  transform: rotate(-2deg);
+  transform: rotate(-2deg) scale(var(--s));
   transition-delay: 0.25s;
+}
+
+@media (max-width: 1200px) {
+  .js-3d .s3-screen {
+    --s: 0.66;
+  }
 }
 
 .s3-screen .ui {

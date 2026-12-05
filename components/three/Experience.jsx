@@ -105,6 +105,14 @@ function useWarmup(ref, textures = []) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+// Tamaño del logo con su anillo de iconos en Servicios: que el anillo nunca salga de la pantalla.
+const RING_R = 2.6;
+function servicesFit(rect, viewport) {
+  const base = Math.min(rect.w / 4.6, rect.h / 3.9);
+  const room = Math.min(rect.x + viewport.width / 2, viewport.width / 2 - rect.x) - 0.25;
+  return Math.max(0.05, Math.min(base, room / (RING_R + 0.75)));
+}
+
 // --------------------------------------------------------------------------- logo
 
 const EXPLODE = {
@@ -160,7 +168,7 @@ function Logo() {
     if (!rect) return;
 
     // Tamaño: el símbolo mide 4.2 × 3.55 unidades. Se ajusta al hueco de su ancla.
-    const fit = Math.min(rect.w / 4.6, rect.h / 3.9) * rect.scale;
+    const fit = (name === 'services' ? servicesFit(rect, viewport) : Math.min(rect.w / 4.6, rect.h / 3.9)) * rect.scale;
     let assembled = 1;
     let rotY = 0;
     let rotX = 0;
@@ -518,7 +526,7 @@ function ServiceIcons() {
     if (!rect) return;
     g.visible = near || Math.abs(rect.d) < 1.2;
     if (!g.visible) return;
-    const fit = Math.min(rect.w / 4.6, rect.h / 3.9);
+    const fit = servicesFit(rect, viewport);
     followTo(g, rect.x, rect.y, 0, dt, 0.25, viewport);
     g.scale.setScalar(fit);
     const t = clock.elapsedTime;
@@ -530,7 +538,7 @@ function ServiceIcons() {
     let diff = target - cur;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     easing.damp(ring.current, 'a', cur + diff, 0.5, dt);
-    const R = 2.6;
+    const R = RING_R;
     ICONS.forEach((id, i) => {
       const it = items.current[i];
       if (!it) return;
