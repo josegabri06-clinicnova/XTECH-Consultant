@@ -47,7 +47,7 @@ export default function Privacidad() {
       <h2>Quién más puede acceder a ellos</h2>
       <p>
         No vendemos ni cedemos tus datos. Para prestar el servicio usamos proveedores que los tratan por cuenta nuestra y con
-        contrato de encargo: Vercel (alojamiento de la web), Supabase (base de datos), n8n (automatización de reservas) y Google
+        contrato de encargo: Vercel (alojamiento de la web), Supabase (base de datos) y Google
         (correo, calendario y, si lo aceptas, analítica). Algunos están en Estados Unidos; en esos casos la transferencia se ampara
         en el Marco de Privacidad de Datos UE-EE. UU. o en cláusulas contractuales tipo aprobadas por la Comisión Europea.
       </p>
