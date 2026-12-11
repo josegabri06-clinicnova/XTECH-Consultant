@@ -3,6 +3,7 @@ import SiteHeader from '../../../components/SiteHeader';
 import SiteFooter from '../../../components/SiteFooter';
 import { HotelScreen, HotelPaper, ClinicScreen, ClinicPaper } from '../../../components/scenes';
 import { projects } from '../../../lib/content';
+import { JsonLd, breadcrumb, SITE, ORG_ID } from '../../../lib/seo';
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -12,7 +13,7 @@ export function generateMetadata({ params }) {
   const p = projects.find((x) => x.slug === params.slug);
   if (!p) return {};
   return {
-    title: `${p.name} · Proyectos de XTech Consultant`,
+    title: `${p.name} · Caso de ${p.tag.toLowerCase()}`,
     description: p.subtitle,
     alternates: { canonical: `/proyectos/${p.slug}` },
     openGraph: { title: `${p.name} · XTech Consultant`, description: p.subtitle, url: `/proyectos/${p.slug}` },
@@ -36,6 +37,26 @@ export default function ProjectPage({ params }) {
     <>
       <a href="#contenido" className="skip-link">Saltar al contenido</a>
       <SiteHeader />
+      <JsonLd
+        data={breadcrumb([
+          { name: 'Inicio', path: '/' },
+          { name: p.name, path: `/proyectos/${p.slug}` },
+        ])}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': p.kind === 'Producto propio' ? 'SoftwareApplication' : 'CreativeWork',
+          name: p.name,
+          description: p.subtitle,
+          url: `${SITE}/proyectos/${p.slug}`,
+          inLanguage: 'es-ES',
+          author: { '@id': ORG_ID },
+          ...(p.kind === 'Producto propio'
+            ? { applicationCategory: 'BusinessApplication', operatingSystem: 'Web', featureList: p.modules.map((m) => m.title) }
+            : { about: p.tag, keywords: p.stack.join(', ') }),
+        }}
+      />
       <main id="contenido" className="pd">
         <section className="pd-hero">
           <div className={`wrap pd-hero-grid${scene ? '' : ' is-text-only'}`}>

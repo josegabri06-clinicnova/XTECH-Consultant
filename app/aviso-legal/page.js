@@ -1,7 +1,7 @@
 import LegalPage from '../../components/LegalPage';
 import { empresa } from '../../lib/empresa';
 
-export const metadata = { title: 'Aviso legal · XTech Consultant', robots: { index: false } };
+export const metadata = { title: 'Aviso legal', robots: { index: false }, alternates: { canonical: '/aviso-legal' } };
 
 export default function AvisoLegal() {
   return (

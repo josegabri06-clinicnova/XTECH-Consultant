@@ -1,7 +1,7 @@
 import LegalPage from '../../components/LegalPage';
 import { empresa } from '../../lib/empresa';
 
-export const metadata = { title: 'Privacidad · XTech Consultant', robots: { index: false } };
+export const metadata = { title: 'Privacidad', robots: { index: false }, alternates: { canonical: '/privacidad' } };
 
 export default function Privacidad() {
   return (

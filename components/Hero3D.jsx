@@ -22,7 +22,7 @@ export default function Hero3D() {
         </div>
 
         <h1 id="hero-title" className="wrap h3-title">
-          <span className="h3-line">{hero.titleLines[0]}</span>
+          <span className="h3-line">{hero.titleLines[0]}</span>{' '}
           <span className="h3-line">
             {hero.titleLines[1].replace('.', '')}
             <em>.</em>

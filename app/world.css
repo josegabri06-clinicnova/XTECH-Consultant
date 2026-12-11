@@ -2642,3 +2642,11 @@ html:not(.js-3d) .v3-text {
   background: rgba(8, 13, 24, 0.96);
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
 }
+
+.v3-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--accent-on-dark);
+}
