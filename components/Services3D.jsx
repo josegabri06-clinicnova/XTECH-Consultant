@@ -22,7 +22,7 @@ export default function Services3D() {
           <p className="eyebrow">Servicios</p>
           <h2 id="servicios-titulo">Qué hacemos por tu empresa.</h2>
           <p className="v3-intro">
-            Somos una consultora tecnológica de Murcia. Trabajamos en remoto con pymes de España y otros países, desde el
+            Somos una consultora tecnológica que trabaja en remoto con pymes de toda España y de otros países, desde el
             diagnóstico hasta el soporte después del lanzamiento.
           </p>
           <div className="v3-list">

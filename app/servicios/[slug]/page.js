@@ -29,10 +29,7 @@ export default function ServicePage({ params }) {
     description: s.description,
     url: `${SITE}/servicios/${s.slug}`,
     provider: { '@id': ORG_ID },
-    areaServed: [
-      { '@type': 'City', name: 'Murcia' },
-      { '@type': 'Country', name: 'España' },
-    ],
+    areaServed: { '@type': 'Country', name: 'España' },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: s.service,

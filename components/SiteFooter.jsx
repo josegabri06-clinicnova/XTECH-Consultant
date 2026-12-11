@@ -8,7 +8,7 @@ export default function SiteFooter() {
       <div className="wrap footer-inner">
         <div className="footer-brand">
           <img className="footer-logo" src="/brand/xtech-logo-light.svg" alt="XTech Consultant" width="150" height="192" />
-          <p>Consultora tecnológica en Murcia: software a medida, automatización con IA e integraciones.<br />Murcia, España · Remoto en toda España.</p>
+          <p>Consultora tecnológica: software a medida, automatización con IA e integraciones.<br />En remoto para toda España.</p>
         </div>
         <nav className="footer-col" aria-label="Servicios">
           <p className="footer-head">Servicios</p>
