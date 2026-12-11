@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
+import { sendBookingEmails } from '../../../lib/booking-mail';
+import { saveSlot } from '../../../lib/booking-store';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs'; // el envío por SMTP necesita Node, no Edge
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SLOTS = new Set(['09:00 - 10:00', '10:00 - 11:00', '11:00 - 12:00', '12:00 - 13:00', '15:00 - 16:00', '16:00 - 17:00', '17:00 - 18:00']);
@@ -69,27 +72,19 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Revisa los campos del formulario y vuelve a enviarlo.' }, { status: 400 });
   }
 
-  const webhook = process.env.N8N_BOOKING_WEBHOOK_URL;
-  if (!webhook) {
-    console.error('[book] Falta N8N_BOOKING_WEBHOOK_URL');
-    return NextResponse.json({ error: 'El calendario no está disponible ahora mismo. Escríbenos por email.' }, { status: 503 });
+  // 1) Aviso a XTech (imprescindible) y confirmación a la persona (si falla, no se pierde la reserva).
+  try {
+    await sendBookingEmails(data);
+  } catch (err) {
+    console.error('[book] No se ha podido enviar el correo:', err?.code || err?.name || 'desconocido');
+    return NextResponse.json(
+      { error: 'No se ha podido enviar la reserva. Inténtalo otra vez o escríbenos por email.' },
+      { status: err?.code === 'NO_CONFIG' ? 503 : 502 }
+    );
   }
 
-  try {
-    const res = await fetch(webhook, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) {
-      // No registramos datos personales en los logs, solo el estado.
-      console.warn('[book] n8n respondió', res.status);
-      return NextResponse.json({ error: 'No se ha podido guardar la reserva. Inténtalo otra vez o escríbenos por email.' }, { status: 502 });
-    }
-    return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error('[book] Error al contactar con n8n:', err?.name || 'desconocido');
-    return NextResponse.json({ error: 'No se ha podido guardar la reserva. Inténtalo otra vez o escríbenos por email.' }, { status: 502 });
-  }
+  // 2) Marcar la hora como ocupada en el calendario de la web (si Supabase está configurado).
+  await saveSlot(data).catch((err) => console.warn('[book] No se ha guardado la hora en Supabase:', err?.message || err));
+
+  return NextResponse.json({ success: true });
 }

@@ -102,7 +102,7 @@ export default function BookingCalendar() {
     const dd = String(selectedDate.getDate()).padStart(2, '0');
     const mm = String(selectedDate.getMonth() + 1).padStart(2, '0');
     const payload = {
-      // `date` lo usa el flujo de n8n (Supabase y Google Calendar); `dateFormatted` es para los emails.
+      // `date` sirve para la invitación de calendario y para marcar la hora como ocupada; `dateFormatted` va en los correos.
       date: selectedDate.toISOString(),
       dateFormatted: `${dd}/${mm}/${selectedDate.getFullYear()}`,
       slot: selectedSlot,
