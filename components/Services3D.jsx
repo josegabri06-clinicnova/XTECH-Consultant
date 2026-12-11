@@ -2,6 +2,7 @@
 
 import { services } from '../lib/content';
 import { anchorRef, store } from '../lib/scene-store';
+import { serviceSlugByTitle } from '../lib/landing';
 
 // Servicios: el logo en 3D rodeado de un icono por servicio. El anillo gira para traer
 // delante el servicio que estás leyendo (o el que tienes bajo el ratón).
@@ -21,7 +22,7 @@ export default function Services3D() {
           <p className="eyebrow">Servicios</p>
           <h2 id="servicios-titulo">Qué hacemos por tu empresa.</h2>
           <p className="v3-intro">
-            Somos una consultora tecnológica de Murcia. Trabajamos en remoto con pymes de España y otros países, desde el
+            Somos una consultora tecnológica que trabaja en remoto con pymes de toda España y de otros países, desde el
             diagnóstico hasta el soporte después del lanzamiento.
           </p>
           <div className="v3-list">
@@ -44,7 +45,12 @@ export default function Services3D() {
                 <div>
                   <h3>{s.title}</h3>
                   <p className="v3-lead">{s.lead}</p>
-                  <p className="v3-text">{s.text}</p>
+                  <p className="v3-text">
+                    {s.text}{' '}
+                    <a className="v3-link" href={`/servicios/${serviceSlugByTitle[s.title]}`}>
+                      Más sobre {s.title.toLowerCase()} →
+                    </a>
+                  </p>
                 </div>
               </article>
             ))}

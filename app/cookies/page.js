@@ -1,7 +1,7 @@
 import LegalPage from '../../components/LegalPage';
 import CookieSettingsButton from '../../components/CookieSettingsButton';
 
-export const metadata = { title: 'Cookies · XTech Consultant', robots: { index: false } };
+export const metadata = { title: 'Cookies', robots: { index: false }, alternates: { canonical: '/cookies' } };
 
 export default function Cookies() {
   return (

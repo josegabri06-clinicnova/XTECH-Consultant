@@ -1,5 +1,6 @@
 import CookieSettingsButton from './CookieSettingsButton';
 import { empresa } from '../lib/empresa';
+import { servicePages, sectorPages } from '../lib/landing';
 
 export default function SiteFooter() {
   return (
@@ -7,8 +8,24 @@ export default function SiteFooter() {
       <div className="wrap footer-inner">
         <div className="footer-brand">
           <img className="footer-logo" src="/brand/xtech-logo-light.svg" alt="XTech Consultant" width="150" height="192" />
-          <p>Software a medida y automatización.<br />Murcia, España.</p>
+          <p>Consultora tecnológica: software a medida, automatización con IA e integraciones.<br />En remoto para toda España.</p>
         </div>
+        <nav className="footer-col" aria-label="Servicios">
+          <p className="footer-head">Servicios</p>
+          {servicePages.map((x) => (
+            <a key={x.slug} href={`/servicios/${x.slug}`}>
+              {x.service}
+            </a>
+          ))}
+        </nav>
+        <nav className="footer-col" aria-label="Sectores">
+          <p className="footer-head">Sectores</p>
+          {sectorPages.map((x) => (
+            <a key={x.slug} href={`/sectores/${x.slug}`}>
+              {x.h1}
+            </a>
+          ))}
+        </nav>
         <div className="footer-col">
           <p className="footer-head">Contacto</p>
           <a href={`mailto:${empresa.email}`}>{empresa.email}</a>

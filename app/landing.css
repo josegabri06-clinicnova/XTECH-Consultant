@@ -1,0 +1,352 @@
+/* Páginas de servicio y de sector (/servicios/…, /sectores/…) */
+
+.lp {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.lp-hero {
+  background: radial-gradient(ellipse 70% 80% at 80% 20%, rgba(75, 74, 228, 0.35), transparent 70%),
+    radial-gradient(ellipse 70% 70% at 70% 30%, #22304a 0%, var(--navy) 55%, var(--navy-deep) 100%);
+  color: var(--on-dark);
+  padding-block: clamp(48px, 7vw, 104px) clamp(56px, 7vw, 96px);
+}
+
+.lp-hero :focus-visible {
+  outline-color: var(--accent-on-dark);
+}
+
+.lp-crumbs ol {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  color: var(--on-dark-soft);
+}
+
+.lp-crumbs li + li::before {
+  content: '/';
+  margin-right: 6px;
+  opacity: 0.5;
+}
+
+.lp-crumbs a {
+  color: var(--on-dark-soft);
+}
+
+.lp-eyebrow {
+  margin-top: 28px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-on-dark);
+}
+
+.lp-hero h1 {
+  margin-top: 12px;
+  max-width: 18ch;
+  font-size: clamp(2.4rem, 5.6vw, 4.8rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--white);
+}
+
+.lp-lede {
+  margin-top: 24px;
+  max-width: 62ch;
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  line-height: 1.6;
+}
+
+.lp-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.lp-section {
+  padding-block: clamp(56px, 7vw, 96px);
+}
+
+.lp-alt {
+  background: var(--mist-2);
+}
+
+.lp-section h2 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.lp-cards {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.lp-card {
+  padding: 24px;
+  border-radius: var(--radius-l);
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.lp-card h3 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.lp-card p {
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: 0.98rem;
+}
+
+.lp-card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.lp-card-link:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 20px 40px -24px rgba(75, 74, 228, 0.6);
+  color: inherit;
+}
+
+.lp-card-tag {
+  font-family: var(--font-display);
+  font-size: 0.8rem !important;
+  font-weight: 600;
+  color: var(--accent) !important;
+  margin: 0 0 6px !important;
+}
+
+.lp-more {
+  display: inline-block;
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.lp-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+
+.lp-checks,
+.lp-links {
+  list-style: none;
+  padding: 0;
+  margin-top: 24px;
+  display: grid;
+  gap: 12px;
+}
+
+.lp-checks li {
+  position: relative;
+  padding-left: 34px;
+}
+
+.lp-checks li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  background: var(--accent);
+  color: var(--white);
+}
+
+.lp-checks-x li::before {
+  content: '✕';
+  background: #f1d6d2;
+  color: #b4433a;
+}
+
+.lp-links a {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.08rem;
+}
+
+.lp-text {
+  margin-top: 20px;
+  color: var(--ink-soft);
+}
+
+.lp-status {
+  margin-top: 16px;
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+}
+
+.lp-others {
+  margin-top: 28px;
+  font-family: var(--font-display);
+}
+
+.lp-steps {
+  list-style: none;
+  padding: 0;
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.lp-steps li {
+  padding: 24px;
+  border-radius: var(--radius-l);
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+.lp-step-n {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.lp-steps h3 {
+  margin-top: 14px;
+  font-size: 1.15rem;
+}
+
+.lp-step-when {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.lp-steps p:last-child {
+  margin-top: 8px;
+  color: var(--ink-soft);
+}
+
+.lp-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 32px 64px;
+  align-items: start;
+}
+
+.lp-faq-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.lp-faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 40px 20px 0;
+  position: relative;
+}
+
+.lp-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.lp-faq-item summary::after {
+  content: '+';
+  position: absolute;
+  right: 4px;
+  top: 16px;
+  font-size: 1.5rem;
+  color: var(--accent);
+  transition: transform 0.3s;
+}
+
+.lp-faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.lp-faq-item h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.lp-faq-item p {
+  padding-bottom: 20px;
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.lp-cta {
+  background: radial-gradient(ellipse 60% 100% at 90% 50%, rgba(75, 74, 228, 0.45), transparent 70%), var(--navy);
+  color: var(--on-dark);
+  padding-block: clamp(56px, 7vw, 88px);
+  text-align: center;
+}
+
+.lp-cta h2 {
+  color: var(--white);
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  letter-spacing: -0.035em;
+}
+
+.lp-cta p {
+  margin: 14px auto 28px;
+  max-width: 52ch;
+}
+
+/* Enlaces del pie a servicios y sectores */
+.footer-col a + a {
+  margin-top: 0;
+}
+
+@media (max-width: 860px) {
+  .lp-two,
+  .lp-faq,
+  .lp-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-inner {
+  grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1000px) {
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-col a {
+  overflow-wrap: anywhere;
+}
