@@ -1,0 +1,21 @@
+name: Avisar a Bing (IndexNow)
+
+# Cuando Vercel termina un despliegue a producción, se envían todas las páginas del sitemap
+# a IndexNow para que Bing (y Copilot / ChatGPT, que buscan con Bing) las revisen enseguida.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Esperar a que la versión nueva esté servida
+        run: sleep 20
+      - name: Enviar URLs a IndexNow
+        run: node scripts/indexnow.mjs https://www.xtechconsultant.com
