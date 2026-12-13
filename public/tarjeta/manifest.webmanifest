@@ -1,0 +1,16 @@
+{
+ "name": "José Gabriel · XTech Consultant",
+ "short_name": "XTech Card",
+ "start_url": "/tarjeta",
+ "scope": "/tarjeta",
+ "display": "standalone",
+ "background_color": "#0A0F19",
+ "theme_color": "#0A0F19",
+ "icons": [
+  {
+   "src": "/tarjeta/icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
