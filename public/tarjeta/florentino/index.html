@@ -45,14 +45,13 @@ body{
 
 /* escena 3D */
 .scene{perspective:1100px; width:min(78vw, 46vh, 360px); aspect-ratio:54/85; position:relative; flex:none}
-.float{width:100%;height:100%;transform-style:preserve-3d;animation:float 6s ease-in-out infinite}
+.float{width:100%;height:100%;transform-style:preserve-3d}
 @keyframes float{0%,100%{transform:translateY(-5px)}50%{transform:translateY(6px)}}
 .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;
   transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip,0deg)));
-  transition:transform .08s linear; cursor:grab}
-.card.flipping{transition:transform .9s cubic-bezier(.2,.8,.2,1.1)}
+  will-change:transform; cursor:grab}
 .face{position:absolute;inset:0;border-radius:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  overflow:hidden;transform-style:preserve-3d}
+  overflow:hidden}
 /* grosor del canto */
 .edge{position:absolute;inset:0;border-radius:22px;background:#2a2f7e;transform:translateZ(-3px)}
 .edge.e2{transform:translateZ(-1.5px);background:#3a39b8}
@@ -66,27 +65,27 @@ body{
   transform:translateZ(0)}
 .front .slash{position:absolute;width:150%;height:38%;left:-25%;top:58%;
   background:linear-gradient(90deg, rgba(75,74,228,0), rgba(75,74,228,.55) 40%, rgba(141,140,255,.25) 70%, rgba(75,74,228,0));
-  transform:skewY(-24deg);filter:blur(1px)}
-.front .shine{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  transform:skewY(-24deg)}
+.front .shine{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(60% 45% at var(--mx) var(--my), rgba(141,140,255,.35), rgba(255,255,255,.06) 40%, transparent 70%)}
-.front .holo{position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:color-dodge;
+.front .holo{position:absolute;inset:0;pointer-events:none;display:none;
   background:linear-gradient(calc(110deg + var(--ry)*2), transparent 30%, #7ff 42%, #b8f 50%, #ff9 58%, transparent 70%);
   background-size:220% 220%; background-position:calc(var(--mx)) calc(var(--my))}
-.f-inner{position:absolute;inset:0;padding:9% 9% 8%;display:flex;flex-direction:column;transform-style:preserve-3d}
-.f-top{display:flex;justify-content:space-between;align-items:flex-start;transform:translateZ(30px)}
+.f-inner{position:absolute;inset:0;padding:9% 9% 8%;display:flex;flex-direction:column}
+.f-top{display:flex;justify-content:space-between;align-items:flex-start}
 .sym{width:30%}
-.sym svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(75,74,228,.45))}
+.sym svg{width:100%;height:auto;display:block;}
 .chip{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--lilac);border:1px solid rgba(141,140,255,.4);
   padding:5px 9px;border-radius:999px}
-.f-name{margin-top:auto;transform:translateZ(45px)}
+.f-name{margin-top:auto}
 .f-name h1{font-size:clamp(24px,7.6vw,31px);line-height:1.02;font-weight:750;letter-spacing:-.02em}
 .f-name h1 span{display:block;color:rgba(246,246,241,.62);font-weight:500;font-size:.62em;letter-spacing:-.01em;margin-top:6px}
 .role{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.04em}
 .role i{width:22px;height:7px;background:var(--indigo);transform:skewX(-30deg);display:inline-block}
-.f-info{margin-top:18px;display:grid;gap:7px;font-size:12.5px;color:rgba(246,246,241,.78);transform:translateZ(22px)}
+.f-info{margin-top:18px;display:grid;gap:7px;font-size:12.5px;color:rgba(246,246,241,.78)}
 .f-info div{display:flex;gap:9px;align-items:center}
 .f-info svg{width:14px;height:14px;flex:none;stroke:var(--lilac)}
-.f-word{margin-top:18px;display:flex;justify-content:space-between;align-items:flex-end;transform:translateZ(15px)}
+.f-word{margin-top:18px;display:flex;justify-content:space-between;align-items:flex-end}
 .f-word svg{width:52%;height:auto;opacity:.95}
 .tap{font-size:10.5px;color:rgba(246,246,241,.5);display:flex;align-items:center;gap:5px}
 
@@ -107,7 +106,7 @@ body{
 
 /* sombra suelo */
 .shadow{position:absolute;left:12%;right:12%;bottom:-9%;height:8%;border-radius:50%;
-  background:radial-gradient(closest-side, rgba(75,74,228,.45), transparent);filter:blur(6px);transform:translateZ(-80px)}
+  background:radial-gradient(closest-side, rgba(75,74,228,.45), transparent);transform:translateZ(-80px)}
 
 /* UI */
 .toggle{margin-top:clamp(18px,4.2vh,34px);display:flex;background:rgba(246,246,241,.06);border:1px solid rgba(246,246,241,.1);
@@ -132,7 +131,7 @@ body{
   padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:9}
 .toast.show{transform:translate(-50%,0);opacity:1}
 @media (max-height:640px){.actions{display:none}}
-@media (prefers-reduced-motion:reduce){.float,.bg::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.bg::before{animation:none}}
 </style>
 </head>
 <body>
@@ -213,9 +212,6 @@ function setSide(s){
   if (s === side) return;
   side = s;
   flip += 180;
-  card.classList.add('flipping');
-  card.style.setProperty('--flip', flip + 'deg');
-  setTimeout(()=>card.classList.remove('flipping'), 900);
   document.querySelectorAll('#toggle button').forEach(b=>b.classList.toggle('on', b.dataset.side===s));
   placePill();
 }
@@ -271,17 +267,23 @@ function askGyro(){
   } else start();
 }
 
-// bucle suave
-let t0 = performance.now();
+// bucle suave: todo el movimiento (flotar, inclinar y girar) en un solo transform
+let fCur = 0, fVel = 0, last = '';
 function loop(t){
+  fVel += (flip - fCur) * .055; fVel *= .74; fCur += fVel;
+  if (Math.abs(flip - fCur) < .05 && Math.abs(fVel) < .05){ fCur = flip; fVel = 0; }
+  const turning = fCur !== flip;
   const k = side === 'back' ? .25 : 1;           // con el QR visible, casi plano para que escanee bien
-  const idle = dragging ? 0 : Math.sin(t/2400) * 4 * k;
+  const idle = (dragging || turning) ? 0 : Math.sin(t/2400) * 4 * k;
   cx += ((tx * k) - cx) * .12;
   cy += ((ty * k + dragY + idle) - cy) * .12;
-  root.style.setProperty('--rx', cx.toFixed(2)+'deg');
-  root.style.setProperty('--ry', cy.toFixed(2)+'deg');
-  root.style.setProperty('--mx', (50 + cy*2.2).toFixed(1)+'%');
-  root.style.setProperty('--my', (50 - cx*2.2).toFixed(1)+'%');
+  const fy = Math.sin(t/950) * 5;
+  const tr = `translate3d(0,${fy.toFixed(1)}px,0) rotateX(${cx.toFixed(2)}deg) rotateY(${(cy + fCur).toFixed(2)}deg)`;
+  if (tr !== last){ card.style.transform = tr; last = tr; }
+  if (!turning && side === 'front'){
+    card.style.setProperty('--mx', (50 + cy*2.2).toFixed(0)+'%');
+    card.style.setProperty('--my', (50 - cx*2.2).toFixed(0)+'%');
+  }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
