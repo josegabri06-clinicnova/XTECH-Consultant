@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Carrillo Fernández;José Gabriel;;;
+FN:José Gabriel Carrillo Fernández
+ORG:Carrillo Asesores
+TITLE:Socio fundador
+TEL;TYPE=CELL,VOICE:+34606976815
+EMAIL;TYPE=INTERNET,WORK:josegabriel@carrilloasesores.com
+ADR;TYPE=WORK:;Entlo.;C/ Santa Catalina, 8;Murcia;;30004;España
+URL:https://carrilloasesores.com
+END:VCARD

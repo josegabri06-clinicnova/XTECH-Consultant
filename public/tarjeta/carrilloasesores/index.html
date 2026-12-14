@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>José Gabriel Carrillo Fernández · Carrillo Asesores</title>
+<meta name="description" content="Tarjeta de visita de José Gabriel Carrillo Fernández, socio fundador de Carrillo Asesores.">
+<meta name="theme-color" content="#faf5ef">
+<link rel="manifest" href="/tarjeta/carrilloasesores/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/tarjeta/carrilloasesores/favicon.png">
+<link rel="apple-touch-icon" href="/tarjeta/carrilloasesores/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carrillo · José Gabriel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="José Gabriel Carrillo Fernández · Carrillo Asesores">
+<meta property="og:description" content="Tarjeta de visita digital. Llama, escribe por WhatsApp o guarda el contacto.">
+<meta property="og:image" content="/tarjeta/carrilloasesores/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/tarjeta/carrilloasesores/tarjeta-carrillo.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<style>
+  @font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(/tarjeta/carrilloasesores/fonts/jost-latin-400-normal.woff2) format("woff2")}
+  @font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(/tarjeta/carrilloasesores/fonts/jost-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:Jost;font-weight:600;font-display:swap;src:url(/tarjeta/carrilloasesores/fonts/jost-latin-600-normal.woff2) format("woff2")}
+  :root{
+    --bg:#faf5ef; --bg-hi:#fffdf9; --bg-lo:#ece2d4;
+    --brown:#071c2b; --brown-ink:#071c2b; --muted:#4a5d6c;
+    --gold:#1c5f96; --gold-ink:#1c5f96; --line:#e3d8c9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    min-height:100vh;min-height:100dvh;
+    font-family:Jost,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--brown-ink);
+    background:radial-gradient(120% 75% at 50% 12%, var(--bg-hi) 0%, var(--bg) 45%, var(--bg-lo) 100%) fixed;
+    -webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;
+    padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+  }
+  main{width:100%;max-width:500px;display:flex;flex-direction:column;align-items:center}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--gold-ink);letter-spacing:.26em;font-size:12px;font-weight:500;text-transform:uppercase}
+  .brand svg{width:150px;height:25px}
+
+  .stage{position:relative;width:100%;margin-top:6px}
+  .gl{position:relative;width:100%;aspect-ratio:1.3/1;max-height:60vh;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
+  .gl:active{cursor:grabbing}
+  .gl canvas{display:block;width:100%;height:100%;outline:none}
+  .gl:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:12px}
+  .fallback{position:absolute;inset:12% 6%;display:none;align-items:center;justify-content:center}
+  .fallback img{width:100%;border-radius:14px;box-shadow:0 30px 50px -22px rgba(7,28,43,.45)}
+  .gl.nogl .fallback{display:flex}
+  .loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+  .loader span{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold-ink);animation:spin 1s linear infinite}
+  .gl.ready .loader,.gl.nogl .loader{opacity:0;pointer-events:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .floor{position:absolute;left:50%;bottom:9%;width:70%;height:22px;transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(closest-side, rgba(7,28,43,.28), rgba(7,28,43,0));pointer-events:none}
+  .hint{font-size:12.5px;color:var(--muted);text-align:center;margin-top:-6px}
+
+  h1{font-family:Jost,system-ui,sans-serif;font-weight:500;font-size:clamp(27px,7.4vw,34px);line-height:1.12;letter-spacing:-.01em;margin-top:16px;text-align:center;color:var(--brown-ink)}
+  .sub{margin-top:8px;font-size:12px;letter-spacing:.22em;color:var(--gold-ink);text-transform:uppercase;font-weight:500;text-align:center}
+
+  .actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .btn{
+    -webkit-appearance:none;appearance:none;font:inherit;cursor:pointer;text-decoration:none;
+    min-height:52px;padding:12px 14px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    font-size:15.5px;font-weight:500;color:var(--brown-ink);text-align:center;
+    background:rgba(255,255,255,.75);border:1px solid var(--line);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 6px 16px -12px rgba(7,28,43,.35);
+    transition:background .15s, transform .1s, border-color .15s;
+  }
+  .btn:hover{background:#fff;border-color:#c8b9a6}
+  .btn:active{transform:scale(.98)}
+  .btn:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+  .btn svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .btn.primary{grid-column:1/-1;color:#fffaf0;font-weight:600;background:linear-gradient(180deg,#123552,#071c2b);border-color:#071c2b}
+  .btn.primary:hover{background:linear-gradient(180deg,#184467,#0b2638)}
+  .btn.wide{grid-column:1/-1}
+  .btn.install{grid-column:1/-1;background:linear-gradient(180deg,#eef4fa,#dde9f4);border-color:#bcd2e6;color:var(--brown-ink);font-weight:600}
+  .btn[hidden]{display:none}
+
+  .site{margin-top:22px;font-size:14px;color:var(--muted);text-decoration:none;letter-spacing:.02em}
+  .site:hover{color:var(--gold-ink)}
+  .site.web{margin-top:6px}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--brown-ink);color:#fffaf0;font-size:14px;font-weight:500;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(7,28,43,.3);transition:opacity .2s, transform .2s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  dialog{margin:auto auto 0;width:100%;max-width:520px;border:0;border-radius:22px 22px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));background:#fffdf8;color:var(--brown-ink);box-shadow:0 -10px 40px rgba(7,28,43,.25)}
+  dialog::backdrop{background:rgba(7,28,43,.35)}
+  dialog h2{font-family:Jost,system-ui,sans-serif;font-weight:500;font-size:24px;margin-bottom:12px}
+  dialog ol{padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:15.5px;line-height:1.4}
+  dialog ol svg{width:18px;height:18px;vertical-align:-3px;stroke:var(--gold-ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  dialog .btn{width:100%;margin-top:18px}
+  @media (prefers-reduced-motion: reduce){ .loader span{animation:none} }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 240 40" role="img" aria-label="Carrillo"><path fill="#071c2b" d="M47.6304 19.9543C47.6304 12.0294 53.441 6.10523 61.4043 6.10523C65.6695 6.10523 69.0278 7.68909 71.3663 10.2933L71.3293 14.2942C68.3859 10.5577 65.2529 9.08567 61.4043 9.08567C55.3276 9.08567 51.1779 13.916 51.1779 19.9543C51.1779 26.0677 55.2909 30.8229 61.3289 30.8229C64.6491 30.8229 68.7254 29.1619 71.3293 25.9539V30.1052C68.197 32.9355 66.046 33.8033 61.2908 33.8033C53.4043 33.8033 47.6304 27.9172 47.6304 19.9543ZM87.4589 10.4069L92.9684 23.4635H81.8739L87.4589 10.4069ZM73.949 33.238H78.3647L79.798 28.446L80.6278 26.4456H94.2145L95.044 28.3693L96.554 33.238H101.196L98.5918 28.2184L89.0444 6.55696H86.0252L76.3643 28.3322L73.949 33.238ZM109.362 19.2751V9.61416H114.156C117.89 9.61416 120.57 11.0859 120.57 14.331C120.57 18.2564 117.098 19.2751 112.607 19.2751H109.362ZM106.079 25.6896L105.89 33.238H109.588L109.362 25.7664V22.1437H113.55L122.456 33.238H126.797L122.155 28.0295C120.495 26.1429 118.458 23.803 117.061 21.6904C121.023 21.0112 123.892 18.4824 123.892 14.331C123.892 9.19925 119.816 6.67045 114.381 6.67045H106.003L106.079 13.3877V25.6896ZM135.756 19.2751V9.61416H140.548C144.284 9.61416 146.964 11.0859 146.964 14.331C146.964 18.2564 143.492 19.2751 139 19.2751H135.756ZM132.473 25.6896L132.284 33.238H135.982L135.756 25.7664V22.1437H139.946L148.851 33.238H153.191L148.55 28.0295C146.889 26.1429 144.852 23.803 143.455 21.6904C147.417 21.0112 150.286 18.4824 150.286 14.331C150.286 9.19925 146.21 6.67045 140.775 6.67045H132.397L132.473 13.3877V25.6896ZM158.828 27.0862L158.676 33.238H162.262L162.11 27.2384V15.0099L162.262 6.67045H158.676L158.828 14.821V27.0862ZM170.646 33.2379H180.004L187.364 33.3518V30.0299L179.966 30.2191H173.967V15.313L174.117 6.67045H170.494L170.646 15.2376V33.2379ZM192.622 33.2379H201.98L209.339 33.3518V30.0299L201.943 30.2191H195.942V15.313L196.092 6.67045H192.469L192.622 15.2376V33.2379ZM236.22 19.9543C236.22 25.9922 232.106 30.7842 225.954 30.7842C219.84 30.7842 215.652 25.9539 215.652 19.9159C215.652 13.9544 219.765 9.08567 225.917 9.08567C232.069 9.08567 236.22 13.9914 236.22 19.9543ZM212.143 19.9543C212.143 27.7653 217.803 33.8033 225.917 33.8033C233.993 33.8033 239.766 27.7286 239.766 19.9159C239.766 12.1032 234.031 6.10523 225.954 6.10523C217.842 6.10523 212.143 12.1432 212.143 19.9543ZM11.1641 15.5805L11.2041 15.7972C12.0488 20.3836 14.5412 22.2997 15.8954 23.1302C18.5444 24.8288 23.9097 28.5858 23.9633 28.6235C26.0133 30.1948 27.8516 32.668 25.2996 36.3403C25.2996 36.3403 23.645 38.8489 20.2883 38.8489C10.4047 38.8489 2.10199 30.8367 2.10199 20.9531C2.10199 11.0694 10.1139 3.05786 19.9975 3.05786C25.522 3.05786 30.4605 5.56251 33.743 9.49684V5.48079C30.1594 2.08611 25.3235 0 19.9975 0C8.95322 0 0 8.95355 0 19.9975C0 31.0147 8.90955 39.9484 19.9158 39.9927L19.9141 40C25.7109 40 28.5272 37.6843 28.5272 37.6843C38.7956 30.8397 32.2104 22.304 32.2104 22.304L27.8354 16.4185C26.1073 14.0058 25.8598 11.2388 25.8598 8.8351V8.36461L22.6891 9.91373V10.1212C22.6891 14.8588 25.1001 17.8701 25.2249 17.9816L30.5594 23.9563C30.5594 23.9563 34.236 27.7993 30.9111 33.8452C30.4525 34.5877 29.5241 35.8026 27.9002 36.8548C35.1118 29.7432 27.9158 23.7145 27.9158 23.7145L22.9594 18.9917C20.1467 16.179 20.1027 12.5408 20.1027 11.6997L20.1014 11.2124L16.7885 12.8287L16.81 13.0311C17.3125 17.7354 20.4081 20.3443 20.5332 20.4561C20.5653 20.4839 23.4868 23.0273 26.2648 25.3665C26.2648 25.3665 33.8426 31.0802 25.8128 37.2449C31.9444 31.0766 24.9754 26.6489 24.9754 26.6489L24.9688 26.6433L24.9615 26.638C24.8861 26.5834 17.4118 21.1661 16.1486 19.5508C14.8612 17.9038 14.3033 15.0054 14.2467 14.5028L14.2008 14.0926L11.1641 15.5805Z"/></svg></div>
+
+  <div class="stage">
+    <div class="gl" id="gl" tabindex="0" role="button" aria-label="Tarjeta de visita en 3D. Pulsa Intro para darle la vuelta">
+      <div class="floor" aria-hidden="true"></div>
+      <canvas id="c" aria-hidden="true"></canvas>
+      <div class="fallback"><img src="/tarjeta/carrilloasesores/og.jpg" alt="Tarjeta de Carrillo Asesores"></div>
+      <div class="loader" aria-hidden="true"><span></span></div>
+    </div>
+    <p class="hint">Toca la tarjeta para darle la vuelta · arrástrala para girarla</p>
+  </div>
+
+  <h1>José Gabriel Carrillo Fernández</h1>
+  <p class="sub">Socio fundador · Carrillo Asesores</p>
+
+  <nav class="actions" aria-label="Contactar">
+    <a class="btn primary" href="tel:+34606976815">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+      Llamar · +34 606 97 68 15
+    </a>
+    <a class="btn" href="https://wa.me/34606976815" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9.5 9.5c.3 2.4 2.6 4.7 5 5l1-1.5-1.8-.8-.7.8a4 4 0 0 1-1.8-1.8l.8-.7-.8-1.8z"/></svg>
+      WhatsApp
+    </a>
+    <a class="btn" href="mailto:josegabriel@carrilloasesores.com">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      Correo
+    </a>
+    <a class="btn" href="/tarjeta/carrilloasesores/jose-gabriel-carrillo.vcf" download="Jose-Gabriel-Carrillo-Fernandez.vcf">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2"/><path d="M18 14v7M14.5 17.5h7"/></svg>
+      Guardar contacto
+    </a>
+    <button class="btn" id="shareBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4M12 2v13"/></svg>
+      Compartir tarjeta
+    </button>
+    <button class="btn wide" id="qrBtn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+      <span id="qrLabel">Ver QR</span>
+    </button>
+    <button class="btn install" id="installBtn" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>
+      Añadir a la pantalla de inicio
+    </button>
+  </nav>
+
+  <a class="site" href="https://maps.google.com/?q=C%2F+Santa+Catalina+8%2C+30004+Murcia" target="_blank" rel="noopener">C/ Santa Catalina, 8, Entlo. · 30004 Murcia</a>
+  <a class="site web" href="https://carrilloasesores.com" target="_blank" rel="noopener">carrilloasesores.com</a>
+</main>
+
+<dialog id="iosSheet" aria-labelledby="iosTitle">
+  <h2 id="iosTitle">Añádela a tu iPhone</h2>
+  <ol>
+    <li>Pulsa el botón <b>Compartir</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4M12 2v13"/></svg> de Safari.</li>
+    <li>Elige <b>Añadir a pantalla de inicio</b>.</li>
+    <li>Pulsa <b>Añadir</b>. La tarjeta quedará como una app con el logo de Carrillo.</li>
+  </ol>
+  <form method="dialog"><button class="btn primary">Entendido</button></form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="importmap">
+{"imports":{"three":"/tarjeta/carrilloasesores/vendor/three.module.min.js","three/addons/":"/tarjeta/carrilloasesores/vendor/addons/"}}
+</script>
+<script type="module" src="/tarjeta/carrilloasesores/app.js"></script>
+</body>
+</html>
