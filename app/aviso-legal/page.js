@@ -5,16 +5,22 @@ export const metadata = { title: 'Aviso legal', robots: { index: false }, altern
 
 export default function AvisoLegal() {
   return (
-    <LegalPage title="Aviso legal" updated="noviembre de 2026">
+    <LegalPage title="Aviso legal" updated="diciembre de 2026">
       <p>
         En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio
-        Electrónico (LSSI-CE), estos son los datos del titular de esta web:
+        Electrónico (LSSI-CE), estos son los datos de los titulares de esta web. XTech Consultant es la marca con la que prestan sus servicios como profesionales autónomos:
       </p>
       <dl className="legal-data">
-        <dt>Titular</dt>
-        <dd>{empresa.titular}</dd>
-        <dt>NIF</dt>
-        <dd>{empresa.nif || 'Pendiente de completar'}</dd>
+        {empresa.titulares.map((t) => (
+          <div key={t.nif} style={{ display: 'contents' }}>
+            <dt>Titular</dt>
+            <dd>
+              {t.nombre} · NIF {t.nif}
+            </dd>
+          </div>
+        ))}
+        <dt>Marca comercial</dt>
+        <dd>{empresa.marca}</dd>
         <dt>Domicilio</dt>
         <dd>{empresa.domicilio}</dd>
         <dt>Email</dt>

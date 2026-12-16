@@ -5,7 +5,7 @@ export const metadata = { title: 'Privacidad', robots: { index: false }, alterna
 
 export default function Privacidad() {
   return (
-    <LegalPage title="Política de privacidad" updated="noviembre de 2026">
+    <LegalPage title="Política de privacidad" updated="diciembre de 2026">
       <p>
         Aquí explicamos qué datos personales recogemos en esta web, para qué los usamos y qué derechos tienes, según el
         Reglamento General de Protección de Datos (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD).
@@ -13,8 +13,9 @@ export default function Privacidad() {
 
       <h2>Quién es el responsable</h2>
       <p>
-        {empresa.titular}
-        {empresa.nif ? `, con NIF ${empresa.nif}` : ''}, con domicilio en {empresa.domicilio}. Puedes contactar con nosotros en{' '}
+        Son corresponsables del tratamiento{' '}
+        {empresa.titulares.map((t) => `${t.nombre} (NIF ${t.nif})`).join(' y ')}, que prestan sus servicios como
+        autónomos bajo la marca {empresa.marca}, con domicilio en {empresa.domicilio}. Puedes contactar con nosotros en{' '}
         <a href={`mailto:${empresa.email}`}>{empresa.email}</a>.
       </p>
 
