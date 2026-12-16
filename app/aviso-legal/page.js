@@ -21,8 +21,12 @@ export default function AvisoLegal() {
         ))}
         <dt>Marca comercial</dt>
         <dd>{empresa.marca}</dd>
-        <dt>Domicilio</dt>
-        <dd>{empresa.domicilio}</dd>
+        {empresa.domicilio && (
+          <>
+            <dt>Domicilio</dt>
+            <dd>{empresa.domicilio}</dd>
+          </>
+        )}
         <dt>Email</dt>
         <dd><a href={`mailto:${empresa.email}`}>{empresa.email}</a></dd>
       </dl>

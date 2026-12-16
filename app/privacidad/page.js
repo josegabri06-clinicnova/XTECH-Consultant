@@ -15,7 +15,7 @@ export default function Privacidad() {
       <p>
         Son corresponsables del tratamiento{' '}
         {empresa.titulares.map((t) => `${t.nombre} (NIF ${t.nif})`).join(' y ')}, que prestan sus servicios como
-        autónomos bajo la marca {empresa.marca}, con domicilio en {empresa.domicilio}. Puedes contactar con nosotros en{' '}
+        autónomos bajo la marca {empresa.marca}{empresa.domicilio ? `, con domicilio en ${empresa.domicilio}` : ''}. Puedes contactar con nosotros en{' '}
         <a href={`mailto:${empresa.email}`}>{empresa.email}</a>.
       </p>
 
