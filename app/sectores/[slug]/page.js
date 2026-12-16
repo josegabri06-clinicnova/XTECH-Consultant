@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import Landing, { SITE, ORG_ID } from '../../../components/Landing';
 import { sectorPages } from '../../../lib/landing';
 import { projects } from '../../../lib/content';
+import { servicePages } from '../../../lib/landing';
+import Prose from '../../../components/Prose';
 
 export function generateStaticParams() {
   return sectorPages.map((s) => ({ slug: s.slug }));
@@ -40,6 +42,8 @@ export default function SectorPage({ params }) {
   };
 
   const others = sectorPages.filter((x) => x.slug !== s.slug);
+  const steps = s.steps || p?.steps || [];
+  const related = (s.services || []).map((slug) => servicePages.find((x) => x.slug === slug)).filter(Boolean);
 
   return (
     <Landing
@@ -48,7 +52,7 @@ export default function SectorPage({ params }) {
       schema={schema}
       crumbs={[
         { name: 'Inicio', path: '/' },
-        { name: 'Sectores', path: '/#proyectos' },
+        { name: 'Sectores', path: '/sectores' },
         { name: s.h1, path: `/sectores/${s.slug}` },
       ]}
     >
@@ -70,6 +74,31 @@ export default function SectorPage({ params }) {
         </div>
       </section>
 
+      {steps.length > 0 && (
+        <section className="lp-section lp-alt">
+          <div className="wrap">
+            <h2>Cómo funciona {s.product}</h2>
+            <ol className="lp-steps lp-steps-4">
+              {steps.map((st, i) => (
+                <li key={st.title}>
+                  <span className="lp-step-n">{i + 1}</span>
+                  <h3>{st.title}</h3>
+                  <p>{st.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {s.sections?.length > 0 && (
+        <section className="lp-section lp-section-prose">
+          <div className="wrap">
+            <Prose sections={s.sections} />
+          </div>
+        </section>
+      )}
+
       <section className="lp-section lp-alt">
         <div className="wrap">
           <h2>Funciones de {s.product}</h2>
@@ -90,6 +119,17 @@ export default function SectorPage({ params }) {
               </span>
             ))}
           </p>
+          {related.length > 0 && (
+            <p className="lp-others">
+              Servicios relacionados:{' '}
+              {related.map((o, i) => (
+                <span key={o.slug}>
+                  {i > 0 && ' · '}
+                  <a href={`/servicios/${o.slug}`}>{o.service}</a>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </section>
     </Landing>

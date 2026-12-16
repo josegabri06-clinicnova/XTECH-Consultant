@@ -2,6 +2,7 @@ import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
 import { method, projects } from '../lib/content';
 import { JsonLd, breadcrumb, faqPage, SITE, ORG_ID } from '../lib/seo';
+import { guias } from '../lib/guias';
 
 // Plantilla de las páginas de servicio y de sector. Todo el texto va en el HTML del servidor
 // (lo leen Google y los buscadores con IA sin ejecutar JavaScript).
@@ -9,6 +10,7 @@ export default function Landing({ kind, page, crumbs, schema, children }) {
   const related = (page.projects || (page.project ? [page.project] : []))
     .map((id) => projects.find((p) => p.id === id))
     .filter(Boolean);
+  const guides = (page.guides || []).map((slug) => guias.find((g) => g.slug === slug)).filter(Boolean);
 
   return (
     <>
@@ -92,6 +94,24 @@ export default function Landing({ kind, page, crumbs, schema, children }) {
                     </summary>
                     <p>{f.a}</p>
                   </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {guides.length > 0 && (
+          <section className="lp-section lp-alt">
+            <div className="wrap">
+              <h2>Guías relacionadas</h2>
+              <div className="lp-cards">
+                {guides.map((g) => (
+                  <a key={g.slug} href={`/guias/${g.slug}`} className="lp-card lp-card-link">
+                    <p className="lp-card-tag">Guía</p>
+                    <h3>{g.h1}</h3>
+                    <p>{g.description}</p>
+                    <span className="lp-more" aria-hidden="true">Leer la guía →</span>
+                  </a>
                 ))}
               </div>
             </div>

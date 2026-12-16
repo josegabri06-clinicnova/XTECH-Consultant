@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Landing, { SITE, ORG_ID } from '../../../components/Landing';
 import { servicePages } from '../../../lib/landing';
+import Prose from '../../../components/Prose';
 
 export function generateStaticParams() {
   return servicePages.map((s) => ({ slug: s.slug }));
@@ -46,7 +47,7 @@ export default function ServicePage({ params }) {
       schema={schema}
       crumbs={[
         { name: 'Inicio', path: '/' },
-        { name: 'Servicios', path: '/#servicios' },
+        { name: 'Servicios', path: '/servicios' },
         { name: s.service, path: `/servicios/${s.slug}` },
       ]}
     >
@@ -63,6 +64,14 @@ export default function ServicePage({ params }) {
           </div>
         </div>
       </section>
+
+      {s.sections?.length > 0 && (
+        <section className="lp-section lp-section-prose">
+          <div className="wrap">
+            <Prose sections={s.sections} />
+          </div>
+        </section>
+      )}
 
       <section className="lp-section lp-alt">
         <div className="wrap lp-two">

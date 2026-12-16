@@ -1,6 +1,7 @@
 import CookieSettingsButton from './CookieSettingsButton';
 import { empresa } from '../lib/empresa';
 import { servicePages, sectorPages } from '../lib/landing';
+import { guias } from '../lib/guias';
 
 export default function SiteFooter() {
   return (
@@ -26,13 +27,19 @@ export default function SiteFooter() {
             </a>
           ))}
         </nav>
+        <nav className="footer-col" aria-label="Guías">
+          <p className="footer-head">Guías</p>
+          {guias.map((g) => (
+            <a key={g.slug} href={`/guias/${g.slug}`}>
+              {g.h1}
+            </a>
+          ))}
+        </nav>
         <div className="footer-col">
-          <p className="footer-head">Contacto</p>
+          <p className="footer-head">Empresa</p>
+          <a href="/empresa">Sobre XTech</a>
           <a href={`mailto:${empresa.email}`}>{empresa.email}</a>
           <a href={empresa.instagram} rel="noopener" target="_blank">Instagram</a>
-        </div>
-        <div className="footer-col">
-          <p className="footer-head">Legal</p>
           <a href="/aviso-legal">Aviso legal</a>
           <a href="/privacidad">Privacidad</a>
           <a href="/cookies">Cookies</a>

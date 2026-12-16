@@ -5,8 +5,8 @@ import { useState } from 'react';
 const links = [
   { href: '/#servicios', label: 'Servicios' },
   { href: '/#proyectos', label: 'Proyectos' },
-  { href: '/#metodo', label: 'Método' },
-  { href: '/#faq', label: 'Preguntas' },
+  { href: '/guias', label: 'Guías' },
+  { href: '/empresa', label: 'Empresa' },
 ];
 
 export default function SiteHeader() {
