@@ -36,7 +36,7 @@ export default function AvisoLegal() {
       <h2>Propiedad intelectual</h2>
       <p>
         Los textos, el diseño, el código y las marcas de esta web, incluidos los nombres Stayra OS, 4Stancias, ClinicNova y
-        GastroNova, pertenecen a XTech Consultant o a sus licenciantes. No se pueden reproducir ni distribuir sin permiso por
+        GastroNova, pertenecen a los titulares de XTech Consultant o a sus licenciantes. No se pueden reproducir ni distribuir sin permiso por
         escrito.
       </p>
 
