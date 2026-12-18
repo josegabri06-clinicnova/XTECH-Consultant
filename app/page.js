@@ -58,6 +58,8 @@ export default function Home() {
                   gratis y sin compromiso.
                 </p>
                 <p className="contact-alt">
+                  ¿Prefieres llamar? <a href={`tel:${empresa.telefono}`}>{empresa.telefonoVisible}</a>
+                  <br />
                   ¿Prefieres escribir? <a href={`mailto:${empresa.email}`}>{empresa.email}</a>
                 </p>
               </div>

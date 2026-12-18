@@ -21,7 +21,7 @@ const datos = [
   ['Precio', 'Proyectos desde 2.000 €, con presupuesto cerrado por escrito.'],
   ['Plazos', 'Automatizaciones funcionando en dos a cuatro semanas; proyectos grandes por fases con demos cada dos semanas.'],
   ['Tecnología', 'Next.js, React, PostgreSQL (Supabase), Vercel, Stripe, WhatsApp Cloud API y OpenAI.'],
-  ['Contacto', `${empresa.email} · Primera videollamada de diagnóstico gratuita (1 hora).`],
+  ['Contacto', `${empresa.telefonoVisible} · ${empresa.email} · Primera videollamada de diagnóstico gratuita (1 hora).`],
 ];
 
 const sections = [

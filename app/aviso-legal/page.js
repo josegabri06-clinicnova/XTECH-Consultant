@@ -27,6 +27,8 @@ export default function AvisoLegal() {
             <dd>{empresa.domicilio}</dd>
           </>
         )}
+        <dt>Teléfono</dt>
+        <dd><a href={`tel:${empresa.telefono}`}>{empresa.telefonoVisible}</a></dd>
         <dt>Email</dt>
         <dd><a href={`mailto:${empresa.email}`}>{empresa.email}</a></dd>
       </dl>

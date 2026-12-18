@@ -11,6 +11,7 @@ const UPDATED = {
   '/': '2026-12-18', // portada: el 3D se carga tras el primer gesto
   '/sectores': '2026-12-18', // texto ampliado
   '/guias': '2026-12-18', // texto ampliado
+  '/empresa': '2026-12-18', // teléfono de la empresa
   '/proyectos/stayra-os': '2026-12-11',
   '/proyectos/clinicnova': '2026-12-11',
   '/proyectos/4stancias': '2026-12-11',

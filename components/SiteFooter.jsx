@@ -41,6 +41,7 @@ export default function SiteFooter() {
         <div className="footer-col">
           <p className="footer-head">Empresa</p>
           <a href="/empresa">Sobre XTech</a>
+          <a href={`tel:${empresa.telefono}`}>{empresa.telefonoVisible}</a>
           <a href={`mailto:${empresa.email}`}>{empresa.email}</a>
           <a href={empresa.instagram} rel="noopener" target="_blank">Instagram</a>
           <a href="/aviso-legal">Aviso legal</a>

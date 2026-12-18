@@ -90,6 +90,7 @@ export default function Faq() {
             <p>Escríbenos y te contestamos nosotros, no un formulario automático.</p>
             <div className="faq2-ask-actions">
               <a href="#contacto" className="btn btn-glow btn-small">Reservar llamada</a>
+              <a href={`tel:${empresa.telefono}`} className="text-link">Llamar al {empresa.telefonoVisible}</a>
               <a href={`mailto:${empresa.email}`} className="text-link">Escribir un correo</a>
             </div>
           </div>
