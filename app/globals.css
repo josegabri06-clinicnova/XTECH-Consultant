@@ -2131,35 +2131,8 @@ a:hover {
 .site-footer {
   background: var(--navy-deep);
   color: var(--on-dark-soft);
-  padding-top: 64px;
-  font-size: 0.98rem;
-}
-
-.footer-inner {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr;
-  gap: 40px;
-  padding-bottom: 48px;
-}
-
-.footer-logo {
-  width: 150px;
-  height: auto;
-  margin-bottom: 18px;
-}
-
-.footer-col {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 8px;
-}
-
-.footer-head {
-  font-family: var(--font-display);
-  font-weight: 600;
-  color: var(--white);
-  margin-bottom: 4px;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .site-footer a,
@@ -2178,14 +2151,105 @@ a:hover {
   outline-color: var(--accent-on-dark);
 }
 
+/* Franja 1: marca y contacto */
+.footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding-top: 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(232, 233, 238, 0.1);
+}
+
+.footer-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+
+.footer-brand .wordmark .wm-symbol {
+  height: 28px;
+}
+
+.footer-brand .wordmark .wm-type {
+  height: 24px;
+}
+
+.footer-brand p {
+  max-width: 44ch;
+  margin: 0;
+}
+
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Franja 2: enlaces */
+.footer-inner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 32px;
+  padding-top: 28px;
+  padding-bottom: 28px;
+}
+
+.footer-col {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+}
+
+.site-footer .footer-head {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+
+/* Franja 3: línea legal */
 .footer-base {
-  padding-bottom: 24px;
-  font-size: 0.88rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding-top: 16px;
+  padding-bottom: 20px;
+  border-top: 1px solid rgba(232, 233, 238, 0.1);
+  font-size: 0.82rem;
 }
 
 .footer-base p {
-  padding-top: 20px;
-  border-top: 1px solid rgba(232, 233, 238, 0.14);
+  margin: 0;
+}
+
+.footer-base nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.site-footer .footer-base a,
+.site-footer .footer-base .link-button {
+  color: var(--on-dark-soft);
+}
+
+@media (max-width: 860px) {
+  .footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------- Cookies ---------- */
@@ -2468,8 +2532,7 @@ a:hover {
   }
 
   .service,
-  .faq-grid,
-  .footer-inner {
+  .faq-grid {
     grid-template-columns: 1fr;
   }
 

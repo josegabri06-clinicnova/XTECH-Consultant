@@ -318,31 +318,10 @@
   max-width: 52ch;
 }
 
-/* Enlaces del pie a servicios y sectores */
-.footer-col a + a {
-  margin-top: 0;
-}
-
 @media (max-width: 860px) {
   .lp-two,
   .lp-faq,
   .lp-steps {
-    grid-template-columns: 1fr;
-  }
-}
-
-.footer-inner {
-  grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr));
-}
-
-@media (max-width: 1000px) {
-  .footer-inner {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .footer-inner {
     grid-template-columns: 1fr;
   }
 }
