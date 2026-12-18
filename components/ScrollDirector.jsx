@@ -138,7 +138,30 @@ export default function ScrollDirector() {
     gsap.ticker.add(tick);
     tick();
 
+    // Al llegar con un #ancla desde otra página (p. ej. /#contacto), el navegador salta antes
+    // de que las secciones 3D tengan su altura final y se queda corto. Se recoloca cuando el
+    // diseño ya está listo, salvo que la persona ya haya empezado a moverse por la página.
+    const hash = window.location.hash.slice(1);
+    let hashTimer;
+    let userMoved = false;
+    const onUser = () => (userMoved = true);
+    const userEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    if (hash) {
+      userEvents.forEach((e) => window.addEventListener(e, onUser, { passive: true, once: true }));
+      const goToHash = () => {
+        const el = document.getElementById(decodeURIComponent(hash));
+        if (!el || userMoved) return;
+        if (Math.abs(el.getBoundingClientRect().top - 72) < 4) return;
+        if (lenis) lenis.scrollTo(el, { offset: -72, immediate: true, force: true });
+        else window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 72);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(goToHash));
+      hashTimer = setTimeout(goToHash, 700);
+    }
+
     return () => {
+      clearTimeout(hashTimer);
+      userEvents.forEach((e) => window.removeEventListener(e, onUser));
       gsap.ticker.remove(tick);
       window.removeEventListener('pointermove', onPointer);
       if (lenis) lenis.destroy();

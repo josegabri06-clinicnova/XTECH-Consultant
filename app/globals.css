@@ -314,6 +314,21 @@ a:hover {
   color: var(--accent-on-dark);
 }
 
+.site-nav .btn {
+  white-space: nowrap;
+}
+
+/* Tabletas en horizontal: menos aire entre enlaces para que quepan los cinco y el botón. */
+@media (min-width: 821px) and (max-width: 1020px) {
+  .site-nav {
+    gap: 18px;
+  }
+
+  .site-nav ul {
+    gap: 16px;
+  }
+}
+
 .site-header :focus-visible {
   outline-color: var(--accent-on-dark);
 }

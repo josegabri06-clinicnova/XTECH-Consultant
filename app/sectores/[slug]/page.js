@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { pageTitle } from '../../../lib/seo';
 import Landing, { SITE, ORG_ID } from '../../../components/Landing';
 import { sectorPages } from '../../../lib/landing';
 import { projects } from '../../../lib/content';
@@ -13,7 +14,7 @@ export function generateMetadata({ params }) {
   const s = sectorPages.find((x) => x.slug === params.slug);
   if (!s) return {};
   return {
-    title: s.title,
+    title: pageTitle(s.title),
     description: s.description,
     alternates: { canonical: `/sectores/${s.slug}` },
     openGraph: { title: `${s.title} · XTech Consultant`, description: s.description, url: `/sectores/${s.slug}` },

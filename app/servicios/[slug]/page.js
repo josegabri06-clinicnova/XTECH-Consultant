@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { pageTitle } from '../../../lib/seo';
 import Landing, { SITE, ORG_ID } from '../../../components/Landing';
 import { servicePages } from '../../../lib/landing';
 import Prose from '../../../components/Prose';
@@ -11,7 +12,7 @@ export function generateMetadata({ params }) {
   const s = servicePages.find((x) => x.slug === params.slug);
   if (!s) return {};
   return {
-    title: s.title,
+    title: pageTitle(s.title),
     description: s.description,
     alternates: { canonical: `/servicios/${s.slug}` },
     openGraph: { title: `${s.title} · XTech Consultant`, description: s.description, url: `/servicios/${s.slug}` },

@@ -1,9 +1,9 @@
 import PageShell from '../../components/PageShell';
 import { servicePages } from '../../lib/landing';
-import { SITE, ORG_ID } from '../../lib/seo';
+import { SITE, ORG_ID, pageTitle } from '../../lib/seo';
 
 export const metadata = {
-  title: 'Servicios: software a medida, automatización con IA e integraciones',
+  title: pageTitle('Servicios: software a medida, automatización con IA e integraciones'),
   description:
     'Servicios de XTech Consultant para empresas de toda España: desarrollo de software a medida, automatización de procesos con IA, Power BI, CRM e integraciones y CTO externo.',
   alternates: { canonical: '/servicios' },

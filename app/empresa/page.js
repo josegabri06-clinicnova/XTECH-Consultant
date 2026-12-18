@@ -2,10 +2,10 @@ import PageShell from '../../components/PageShell';
 import Prose from '../../components/Prose';
 import { empresa } from '../../lib/empresa';
 import { servicePages, sectorPages } from '../../lib/landing';
-import { DEFINICION, SITE, ORG_ID } from '../../lib/seo';
+import { DEFINICION, SITE, ORG_ID, pageTitle } from '../../lib/seo';
 
 export const metadata = {
-  title: 'Sobre XTech Consultant: quiénes somos y cómo trabajamos',
+  title: pageTitle('Sobre XTech Consultant: quiénes somos y cómo trabajamos'),
   description:
     'XTech Consultant es una consultora tecnológica española de software a medida, fundada por José Gabriel Carrillo Martínez y Florentino García Martínez. Trabaja en remoto para toda España.',
   alternates: { canonical: '/empresa' },

@@ -3,7 +3,7 @@ import SiteHeader from '../../../components/SiteHeader';
 import SiteFooter from '../../../components/SiteFooter';
 import { HotelScreen, HotelPaper, ClinicScreen, ClinicPaper } from '../../../components/scenes';
 import { projects } from '../../../lib/content';
-import { JsonLd, breadcrumb, SITE, ORG_ID } from '../../../lib/seo';
+import { JsonLd, breadcrumb, SITE, ORG_ID, pageTitle } from '../../../lib/seo';
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -13,7 +13,7 @@ export function generateMetadata({ params }) {
   const p = projects.find((x) => x.slug === params.slug);
   if (!p) return {};
   return {
-    title: `${p.name} · Caso de ${p.tag.toLowerCase()}`,
+    title: pageTitle(`${p.name} · Caso de ${p.tag.toLowerCase()}`),
     description: p.subtitle,
     alternates: { canonical: `/proyectos/${p.slug}` },
     openGraph: { title: `${p.name} · XTech Consultant`, description: p.subtitle, url: `/proyectos/${p.slug}` },

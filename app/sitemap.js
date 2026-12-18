@@ -3,11 +3,26 @@ import { projects } from '../lib/content';
 import { servicePages, sectorPages } from '../lib/landing';
 import { guias } from '../lib/guias';
 
-// Cambia esta fecha cuando actualices el contenido de la web.
-const UPDATED = new Date('2026-12-16');
+// Fecha del último cambio de contenido de cada página (lastmod). Google solo se fía de esta
+// fecha si es real: cuando cambies el texto de una página, pon aquí su ruta con la fecha del
+// cambio. Las guías llevan su propia fecha (`updated` en lib/guias.js).
+const BASE = '2026-12-16'; // gran revisión de textos y páginas nuevas
+const UPDATED = {
+  '/': '2026-12-18', // portada: el 3D se carga tras el primer gesto
+  '/sectores': '2026-12-18', // texto ampliado
+  '/guias': '2026-12-18', // texto ampliado
+  '/proyectos/stayra-os': '2026-12-11',
+  '/proyectos/clinicnova': '2026-12-11',
+  '/proyectos/4stancias': '2026-12-11',
+};
 
 export default function sitemap() {
-  const page = (path, priority, changeFrequency = 'monthly') => ({ url: `${SITE}${path}`, lastModified: UPDATED, changeFrequency, priority });
+  const page = (path, priority, changeFrequency = 'monthly') => ({
+    url: `${SITE}${path}`,
+    lastModified: new Date(UPDATED[path] || BASE),
+    changeFrequency,
+    priority,
+  });
   return [
     page('/', 1, 'weekly'),
     page('/servicios', 0.9),

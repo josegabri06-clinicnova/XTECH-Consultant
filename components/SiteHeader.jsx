@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 const links = [
   { href: '/#servicios', label: 'Servicios' },
+  { href: '/sectores', label: 'Sectores' },
   { href: '/#proyectos', label: 'Proyectos' },
   { href: '/guias', label: 'Guías' },
   { href: '/empresa', label: 'Empresa' },

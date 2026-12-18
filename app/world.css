@@ -36,6 +36,16 @@
   display: block;
 }
 
+/* La escena aparece con un fundido cuando pinta su primer fotograma (ver three/World.jsx). */
+.world {
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-out);
+}
+
+.world-ready .world {
+  opacity: 1;
+}
+
 .page-3d {
   position: relative;
   z-index: 1;

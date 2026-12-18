@@ -18,6 +18,7 @@ export default function SiteFooter() {
               {x.service}
             </a>
           ))}
+          <a href="/servicios">Todos los servicios</a>
         </nav>
         <nav className="footer-col" aria-label="Sectores">
           <p className="footer-head">Sectores</p>
@@ -26,6 +27,7 @@ export default function SiteFooter() {
               {x.h1}
             </a>
           ))}
+          <a href="/sectores">Todos los sectores</a>
         </nav>
         <nav className="footer-col" aria-label="Guías">
           <p className="footer-head">Guías</p>
@@ -34,6 +36,7 @@ export default function SiteFooter() {
               {g.h1}
             </a>
           ))}
+          <a href="/guias">Todas las guías</a>
         </nav>
         <div className="footer-col">
           <p className="footer-head">Empresa</p>

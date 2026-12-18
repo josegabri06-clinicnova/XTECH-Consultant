@@ -3,7 +3,7 @@ import PageShell from '../../../components/PageShell';
 import Prose, { plain } from '../../../components/Prose';
 import { guias } from '../../../lib/guias';
 import { servicePages } from '../../../lib/landing';
-import { faqPage, SITE, ORG_ID, WEBSITE_ID } from '../../../lib/seo';
+import { faqPage, SITE, ORG_ID, WEBSITE_ID, pageTitle } from '../../../lib/seo';
 
 export function generateStaticParams() {
   return guias.map((g) => ({ slug: g.slug }));
@@ -13,7 +13,7 @@ export function generateMetadata({ params }) {
   const g = guias.find((x) => x.slug === params.slug);
   if (!g) return {};
   return {
-    title: g.title,
+    title: pageTitle(g.title),
     description: g.description,
     alternates: { canonical: `/guias/${g.slug}` },
     openGraph: {

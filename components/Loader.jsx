@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { store, subscribe } from '../lib/scene-store';
 import { symbolPieces, symbolViewBox } from '../lib/logo-pieces';
 
-// Pantalla de carga mientras llegan los modelos 3D: el logo se monta pieza a pieza.
-// Se retira sola en cuanto la escena pinta su primer fotograma (o a los 6 s como mucho).
+// Intro de marca: el logo se monta pieza a pieza. La escena 3D solo se carga con el primer
+// gesto (ver three/World.jsx), así que si nadie ha tocado nada la intro se retira sola al
+// terminar su animación. Si la escena ya se está cargando, espera a su primer fotograma
+// (como mucho 6 s desde que se abrió la página).
 export default function Loader() {
   const [state, setState] = useState('on'); // on | leaving | off
 
@@ -16,9 +18,11 @@ export default function Loader() {
     };
     if (store.ready) leave();
     const unsub = subscribe((type) => type === 'ready' && leave());
+    const intro = setTimeout(() => !store.loading && leave(), 1400);
     const max = setTimeout(leave, 6000);
     return () => {
       unsub();
+      clearTimeout(intro);
       clearTimeout(max);
     };
   }, []);
