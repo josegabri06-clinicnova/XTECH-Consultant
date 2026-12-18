@@ -3,6 +3,7 @@ import './world.css';
 import './landing.css';
 import { Outfit, Lora, Nothing_You_Could_Do } from 'next/font/google';
 import CookieConsent from '../components/CookieConsent';
+import WhatsAppButton from '../components/WhatsAppButton';
 import { empresa } from '../lib/empresa';
 import { DESCRIPCION, SITE, orgGraph } from '../lib/seo';
 import { serviceSlugByTitle } from '../lib/landing';
@@ -87,6 +88,7 @@ export default function RootLayout({ children }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen para modelos de lenguaje" />
         {children}
+        <WhatsAppButton />
         <CookieConsent />
       </body>
     </html>

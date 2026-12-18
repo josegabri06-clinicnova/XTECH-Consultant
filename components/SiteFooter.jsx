@@ -1,5 +1,6 @@
 import CookieSettingsButton from './CookieSettingsButton';
 import { empresa } from '../lib/empresa';
+import { whatsappHref } from './WhatsAppButton';
 import { servicePages, sectorPages } from '../lib/landing';
 import { guias } from '../lib/guias';
 
@@ -42,6 +43,7 @@ export default function SiteFooter() {
           <p className="footer-head">Empresa</p>
           <a href="/empresa">Sobre XTech</a>
           <a href={`tel:${empresa.telefono}`}>{empresa.telefonoVisible}</a>
+          <a href={whatsappHref} target="_blank" rel="noopener">WhatsApp</a>
           <a href={`mailto:${empresa.email}`}>{empresa.email}</a>
           <a href={empresa.instagram} rel="noopener" target="_blank">Instagram</a>
           <a href="/aviso-legal">Aviso legal</a>

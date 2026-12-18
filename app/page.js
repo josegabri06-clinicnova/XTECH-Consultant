@@ -14,6 +14,7 @@ import ContactStage from '../components/ContactStage';
 import Faq from '../components/Faq';
 import { method } from '../lib/content';
 import { empresa } from '../lib/empresa';
+import { whatsappHref } from '../components/WhatsAppButton';
 
 // Home en 3D. El lienzo de <World /> está fijo detrás de todo; las secciones oscuras son
 // transparentes y dejan ver la escena, y las claras (método, calculadora, preguntas) la tapan.
@@ -58,7 +59,8 @@ export default function Home() {
                   gratis y sin compromiso.
                 </p>
                 <p className="contact-alt">
-                  ¿Prefieres llamar? <a href={`tel:${empresa.telefono}`}>{empresa.telefonoVisible}</a>
+                  ¿Prefieres llamar o escribir por WhatsApp? <a href={`tel:${empresa.telefono}`}>{empresa.telefonoVisible}</a> ·{' '}
+                  <a href={whatsappHref} target="_blank" rel="noopener">WhatsApp</a>
                   <br />
                   ¿Prefieres escribir? <a href={`mailto:${empresa.email}`}>{empresa.email}</a>
                 </p>
