@@ -22,6 +22,10 @@ python blender/build_all.py
 
 ## Cómo se usan en la web
 
+Desde diciembre de 2026 la web ya no usa las maquetas de cada sector: en su lugar se enseñan capturas
+de las aplicaciones (`public/capturas`). Los `.blend` se conservan por si hacen falta. En móvil y tableta
+no se carga nada de 3D (`lib/lite.js`).
+
 `components/three/Experience.jsx` carga los `.glb` en un único lienzo fijo detrás de la página.
 Cada sección tiene un `div` vacío (ancla) donde se coloca su objeto 3D, así que el tamaño y la
 posición los decide el CSS y funcionan igual en móvil. Las maquetas usan un material sin

@@ -4,7 +4,6 @@ import Loader from '../components/Loader';
 import ScrollDirector from '../components/ScrollDirector';
 import World from '../components/three/World';
 import Hero3D from '../components/Hero3D';
-import Story3D from '../components/Story3D';
 import Services3D from '../components/Services3D';
 import Projects from '../components/Projects';
 import MethodSteps from '../components/MethodSteps';
@@ -16,8 +15,9 @@ import { method } from '../lib/content';
 import { empresa } from '../lib/empresa';
 import { whatsappHref } from '../components/WhatsAppButton';
 
-// Home en 3D. El lienzo de <World /> está fijo detrás de todo; las secciones oscuras son
-// transparentes y dejan ver la escena, y las claras (método, calculadora, preguntas) la tapan.
+// Portada. En ordenador, el lienzo 3D de <World /> está fijo detrás de todo: las secciones oscuras
+// son transparentes y dejan ver la escena, y las claras (método, calculadora, preguntas) la tapan.
+// En móvil y tableta no se carga nada de 3D (ver lib/lite.js y app/home.css).
 export default function Home() {
   return (
     <>
@@ -32,7 +32,6 @@ export default function Home() {
 
         <main id="contenido">
           <Hero3D />
-          <Story3D />
           <Services3D />
           <Projects />
 

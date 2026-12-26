@@ -8,13 +8,15 @@ import { guias } from '../lib/guias';
 // cambio. Las guías llevan su propia fecha (`updated` en lib/guias.js).
 const BASE = '2026-12-16'; // gran revisión de textos y páginas nuevas
 const UPDATED = {
-  '/': '2026-12-18', // portada: el 3D se carga tras el primer gesto
+  '/': '2026-12-26', // portada nueva: proyectos con capturas reales y versión ligera en móvil
   '/sectores': '2026-12-18', // texto ampliado
   '/guias': '2026-12-18', // texto ampliado
   '/empresa': '2026-12-18', // teléfono de la empresa
-  '/proyectos/stayra-os': '2026-12-11',
-  '/proyectos/clinicnova': '2026-12-11',
-  '/proyectos/4stancias': '2026-12-11',
+  '/proyectos/stayra-os': '2026-12-26',
+  '/proyectos/clinicnova': '2026-12-26',
+  '/proyectos/4stancias': '2026-12-26',
+  '/proyectos/gastronova': '2026-12-26',
+  '/sectores/restaurantes': '2026-12-26',
 };
 
 export default function sitemap() {

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import SiteHeader from '../../../components/SiteHeader';
 import SiteFooter from '../../../components/SiteFooter';
-import { HotelScreen, HotelPaper, ClinicScreen, ClinicPaper } from '../../../components/scenes';
+import Shots, { Phone, Win } from '../../../components/Shots';
 import { projects } from '../../../lib/content';
 import { JsonLd, breadcrumb, SITE, ORG_ID, pageTitle } from '../../../lib/seo';
 
@@ -20,18 +20,11 @@ export function generateMetadata({ params }) {
   };
 }
 
-const scenes = {
-  hotel: [HotelPaper, HotelScreen],
-  clinica: [ClinicPaper, ClinicScreen],
-};
-
 export default function ProjectPage({ params }) {
   const index = projects.findIndex((x) => x.slug === params.slug);
   if (index === -1) notFound();
   const p = projects[index];
   const next = projects[(index + 1) % projects.length];
-  const scene = scenes[p.scene];
-  const [Paper, Screen] = scene || [];
 
   return (
     <>
@@ -59,7 +52,7 @@ export default function ProjectPage({ params }) {
       />
       <main id="contenido" className="pd">
         <section className="pd-hero">
-          <div className={`wrap pd-hero-grid${scene ? '' : ' is-text-only'}`}>
+          <div className="wrap pd-hero-grid">
             <div className="pd-hero-copy">
               <a href="/#proyectos" className="pd-back">Todos los proyectos</a>
               <p className="pd-tag">
@@ -79,16 +72,9 @@ export default function ProjectPage({ params }) {
                 </a>
               </div>
             </div>
-            {scene && (
-              <div className="pd-hero-scene scene" aria-hidden="true">
-                <div className="scene-paper">
-                  <Paper />
-                </div>
-                <div className="scene-screen">
-                  <Screen />
-                </div>
-              </div>
-            )}
+            <div className="pd-shots">
+              <Shots project={p} eager />
+            </div>
           </div>
         </section>
 
@@ -104,6 +90,21 @@ export default function ProjectPage({ params }) {
               <h2>{p.solution.title}</h2>
               <p>{p.solution.text}</p>
             </div>
+          </div>
+        </section>
+
+        <section className="pd-gallery" aria-labelledby="pd-gallery-t">
+          <div className="wrap">
+            <h2 id="pd-gallery-t">{p.name}, por dentro</h2>
+            <p className="pd-gallery-note">{p.shotsNote}.</p>
+            <ul className={`pd-gallery-list${p.shots.every((s) => s.kind === 'phone') ? ' is-phones' : ''}`}>
+              {p.shots.map((s) => (
+                <li key={s.src} className={`is-${s.kind}`}>
+                  {s.kind === 'phone' ? <Phone shot={s} /> : <Win shot={s} sizes="(max-width: 960px) 92vw, 900px" />}
+                  <p>{s.alt}.</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

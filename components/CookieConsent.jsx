@@ -72,7 +72,7 @@ export default function CookieConsent() {
         <div className="cookie-panel" role="dialog" aria-labelledby="cookie-title" aria-describedby="cookie-text">
           <p id="cookie-title" className="cookie-title">Cookies</p>
           <p id="cookie-text">
-            Usamos cookies de Google Analytics para saber cuántas personas visitan la web y qué secciones leen. Solo se activan si las aceptas.{' '}
+            Usamos cookies de Google Analytics para contar visitas y ver qué secciones se leen. Solo se activan si las aceptas.{' '}
             <a href="/cookies">Más información</a>
           </p>
           <div className="cookie-actions">

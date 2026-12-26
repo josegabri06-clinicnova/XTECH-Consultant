@@ -89,6 +89,7 @@ export default function Calculator() {
   const [tasks, setTasks] = useState(() => SECTORS[0].tasks.map((x) => ({ ...x, on: true })));
   const [cost, setCost] = useState(20);
   const [share, setShare] = useState(50);
+  const [shown, setShown] = useState(false); // en móvil empieza plegada
 
   const pickSector = (s) => {
     setSector(s.id);
@@ -112,7 +113,6 @@ export default function Calculator() {
       <div className="wrap">
         <div className="calc2-head">
           <div>
-            <p className="eyebrow eyebrow-dark">Calculadora</p>
             <h2 id={`${id}-t`}>Calcula tu ahorro potencial.</h2>
           </div>
           <p>
@@ -121,7 +121,11 @@ export default function Calculator() {
           </p>
         </div>
 
-        <div className="calc2-grid">
+        <button type="button" className="btn btn-solid calc2-open" aria-expanded={shown} aria-controls={`${id}-g`} onClick={() => setShown(!shown)}>
+          {shown ? 'Cerrar la calculadora' : 'Abrir la calculadora'}
+        </button>
+
+        <div className={`calc2-grid${shown ? ' is-shown' : ''}`} id={`${id}-g`}>
           <div className="calc2-input">
             <div className="calc2-sectors" role="radiogroup" aria-label="Tu sector">
               {SECTORS.map((s) => (

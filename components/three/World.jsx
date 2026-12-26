@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { store, emit, subscribe } from '../../lib/scene-store';
+import { isLite } from '../../lib/lite';
 
 const Experience = dynamic(() => import('./Experience'), { ssr: false });
 
@@ -28,6 +29,7 @@ export default function World() {
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
+    if (isLite()) return; // en móvil y tableta no hay 3D
     const root = document.documentElement;
     const unsub = subscribe((type) => type === 'ready' && root.classList.add('world-ready'));
     const opts = { passive: true, capture: true };
