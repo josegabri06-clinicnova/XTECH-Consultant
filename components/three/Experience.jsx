@@ -8,10 +8,10 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor, useGLTF } from '@react-three/drei';
-import { EffectComposer, Bloom } from '@react-three/postprocessing';
+import { Environment, Lightformer, useGLTF, useTexture } from '@react-three/drei';
 import { easing } from 'maath';
 import { store, subscribe, emit } from '../../lib/scene-store';
+import { createStage, BUSINESSES } from '../../lib/stage3d';
 
 const BRAND = {
   ceramic: '#EEEEE8',
@@ -104,14 +104,6 @@ function useWarmup(ref, textures = []) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-// Tamaño del logo con su anillo de iconos en Servicios: que el anillo nunca salga de la pantalla.
-const RING_R = 2.6;
-function servicesFit(rect, viewport) {
-  const base = Math.min(rect.w / 4.6, rect.h / 3.9);
-  const room = Math.min(rect.x + viewport.width / 2, viewport.width / 2 - rect.x) - 0.25;
-  return Math.max(0.05, Math.min(base, room / (RING_R + 0.75)));
-}
-
 // --------------------------------------------------------------------------- logo
 
 const EXPLODE = {
@@ -125,7 +117,7 @@ function Logo() {
   const { nodes } = useGLTF('/3d/logo.glb');
   const group = useRef();
   const pieces = useRef({});
-  const follow = useAnchorFollower(['hero', 'services', 'contact']);
+  const follow = useAnchorFollower(['hero', 'contact']);
   const firstFrame = useRef(true);
   const frames = useRef(0);
 
@@ -152,6 +144,23 @@ function Logo() {
     []
   );
 
+  // resplandor detrás del logo: una textura en vez de un efecto de pantalla completa (mucho más barato)
+  const halo = useRef();
+  const haloMat = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const x = c.getContext('2d');
+    const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(110,108,255,1)');
+    gr.addColorStop(0.5, 'rgba(90,88,240,0.35)');
+    gr.addColorStop(1, 'rgba(75,74,228,0)');
+    x.fillStyle = gr;
+    x.fillRect(0, 0, 256, 256);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  }, []);
+
   const ids = ['left', 'right', 'short', 'accent'];
   const base = useMemo(() => {
     const b = {};
@@ -167,7 +176,7 @@ function Logo() {
     if (!rect) return;
 
     // Tamaño: el símbolo mide 4.2 × 3.55 unidades. Se ajusta al hueco de su ancla.
-    const fit = (name === 'services' ? servicesFit(rect, viewport) : Math.min(rect.w / 4.6, rect.h / 3.9)) * rect.scale;
+    const fit = Math.min(rect.w / 4.6, rect.h / 3.9) * rect.scale;
     let assembled = 1;
     let rotY = 0;
     let rotX = 0;
@@ -179,11 +188,6 @@ function Logo() {
       rotY = -0.32 + (1 - assembled) * 0.4;
       rotX = 0.06;
       glow = 0.6 + Math.exp(-Math.pow((store.hero - 0.86) / 0.07, 2)) * 3.2;
-    } else if (name === 'services') {
-      rotY = store.reduced ? -0.3 : Math.sin(t * 0.25) * 0.45 - 0.2;
-      rotX = 0.12;
-      glow = 1.0;
-      breathe = 0.04;
     } else {
       rotY = 0.28;
       rotX = 0.05;
@@ -200,7 +204,9 @@ function Logo() {
     followTo(g, rect.x, rect.y, 0, dt, 0.28, viewport);
     easing.damp3(g.scale, [fit, fit, fit], 0.35, dt);
     easing.dampE(g.rotation, [rotX - py * 0.18, rotY + px * 0.32, 0], 0.4, dt);
-    easing.damp(materials.accent, 'emissiveIntensity', glow, 0.15, dt);
+    easing.damp(materials.accent, 'emissiveIntensity', Math.min(glow, 2.2), 0.15, dt);
+    easing.damp(haloMat, 'opacity', Math.min(0.8, glow * 0.22) * assembled, 0.2, dt);
+    halo.current.lookAt(state.camera.position);
 
     // Piezas: del caos (separadas y giradas) a su sitio en la X.
     const loose = 1 - assembled;
@@ -226,6 +232,9 @@ function Logo() {
 
   return (
     <group ref={group}>
+      <mesh ref={halo} position={[0.2, 0, -1.6]} material={haloMat}>
+        <planeGeometry args={[11, 11]} />
+      </mesh>
       {ids.map((id) => (
         <mesh
           key={id}
@@ -420,30 +429,28 @@ function ServiceIcons() {
     if (!rect) return;
     g.visible = near || Math.abs(rect.d) < 1.2;
     if (!g.visible) return;
-    const fit = servicesFit(rect, viewport);
+    const fit = Math.min(rect.w / 5.6, rect.h / 6.4);
     followTo(g, rect.x, rect.y, 0, dt, 0.25, viewport);
     g.scale.setScalar(fit);
     const t = clock.elapsedTime;
     const n = ICONS.length;
-    const active = store.activeService;
-    // El anillo gira para traer delante el servicio activo.
-    const target = -((active < 0 ? 0 : active) / n) * Math.PI * 2;
-    let cur = ring.current.a;
-    let diff = target - cur;
-    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-    easing.damp(ring.current, 'a', cur + diff, 0.5, dt);
-    const R = RING_R;
+    const active = Math.max(0, store.activeService);
+    // El corro gira para traer delante, en grande, el servicio que se está leyendo.
+    const cur = ring.current.a;
+    const target = -(active / n) * Math.PI * 2;
+    const diff = Math.atan2(Math.sin(target - cur), Math.cos(target - cur));
+    easing.damp(ring.current, 'a', cur + diff, 0.35, dt);
     ICONS.forEach((id, i) => {
       const it = items.current[i];
       if (!it) return;
-      const ang = ring.current.a + (i / n) * Math.PI * 2 + Math.PI / 2 - 0.75;
-      const isActive = i === active;
-      it.position.set(Math.cos(ang) * R, -Math.sin(ang) * R * 0.32 - 0.1 + Math.sin(t + i) * 0.08, Math.sin(ang) * R * 0.7);
-      const s = isActive ? 1.0 : 0.5;
-      easing.damp3(it.scale, [s, s, s], 0.3, dt);
+      const ang = ring.current.a + (i / n) * Math.PI * 2;
+      const front = (Math.cos(ang) + 1) / 2; // 1 = delante, 0 = al fondo
+      const big = Math.pow(front, 3);
+      it.position.set(Math.sin(ang) * 2.0, 1.9 - 2.4 * big + Math.sin(t * 1.1 + i) * 0.08, -3 + front * 3.6);
+      it.scale.setScalar(0.5 + 1.75 * big);
       const b = ICON_BASE_ROT[id];
-      it.rotation.set(b[0] + Math.sin(t * 0.7 + i) * 0.15, b[1] + t * (isActive ? 0.6 : 0.25), b[2]);
-      easing.damp(mats.accent[i], 'emissiveIntensity', isActive ? 2.4 : 0.4, 0.25, dt);
+      it.rotation.set(b[0] + Math.sin(t * 0.7 + i) * 0.12 - store.pointer.y * 0.15, b[1] + Math.sin(t * 0.6 + i) * 0.5 + store.pointer.x * 0.3 + Math.sin(ang) * 1.2, b[2]);
+      mats.accent[i].emissiveIntensity = 0.35 + big * 0.55;
     });
   });
 
@@ -459,6 +466,71 @@ function ServiceIcons() {
   );
 }
 
+
+// --------------------------------------------------------------------------- negocios (lib/stage3d.js)
+
+function Businesses() {
+  const props = useGLTF('/3d/props.glb').nodes;
+  const icons = useGLTF('/3d/icons.glb').nodes;
+  const models = useGLTF(BUSINESSES.map((b) => `/3d/${b.id}.glb`));
+  const maps = useTexture(BUSINESSES.map((b) => `/3d/${b.id}.jpg`));
+  const screens = useTexture(BUSINESSES.map((b) => `/3d/pantallas/${b.id}.webp`));
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  const scene = useThree((s) => s.scene);
+
+  const stage = useMemo(() => {
+    screens.forEach((t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+    });
+    const dioramas = BUSINESSES.map((b, i) => ({ geometry: models[i].nodes['diorama_' + b.id].geometry, texture: maps[i] }));
+    return createStage({ dioramas, screens, props, icons });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Antes de que haga falta: subir las imágenes a la tarjeta gráfica de una en una y compilar.
+  useEffect(() => {
+    let dead = false;
+    const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60));
+    const queue = [maps[0], screens[0], maps[1], screens[1], maps[2], screens[2], maps[3], screens[3]];
+    const next = () => {
+      if (dead) return;
+      const t = queue.shift();
+      if (t) {
+        const up = () => {
+          if (dead) return;
+          gl.initTexture(t);
+          idle(next);
+        };
+        (t.image?.decode ? t.image.decode() : Promise.resolve()).then(up, up);
+      } else gl.compileAsync?.(stage.root, camera, scene).catch(() => {});
+    };
+    idle(next);
+    return () => {
+      dead = true;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const p = useRef({ x: 0, y: 0 });
+  // Si llega tarde (conexión lenta) y ya se está viendo un negocio, entra desde abajo.
+  const late = useRef(store.biz > -0.9 ? 1 : 0);
+  useFrame((state, dt) => {
+    if (late.current > 0) {
+      late.current = Math.max(0, late.current - Math.min(dt, 0.1) / 0.9);
+      stage.root.position.y = -state.viewport.height * 1.2 * late.current ** 3;
+    }
+    easing.damp(p.current, 'x', store.pointer.x, 0.35, dt);
+    easing.damp(p.current, 'y', store.pointer.y, 0.35, dt);
+    stage.update(state.clock.elapsedTime, {
+      pos: store.biz,
+      view: { w: state.viewport.width, h: state.viewport.height },
+      pointer: p.current,
+      still: store.reduced,
+    });
+  });
+
+  return <primitive object={stage.root} />;
+}
 
 // --------------------------------------------------------------------------- polvo de fondo
 
@@ -478,6 +550,7 @@ function Dust({ count = 600 }) {
   }, [count]);
   useFrame((state) => {
     if (!ref.current) return;
+    ref.current.visible = store.biz < -0.6 || store.biz > 3.6; // solo sobre fondo oscuro
     const y = (window.scrollY * 0.004) % 20;
     ref.current.position.y = y > 10 ? y - 20 : y;
     ref.current.rotation.y = state.clock.elapsedTime * 0.01 + store.pointer.x * 0.03;
@@ -542,7 +615,7 @@ function useStagedLoad(total, first = 1500, gap = 900) {
       if (count < total) timer = setTimeout(next, gap);
     };
     const start = () => {
-      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
+      const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 300 }) : (fn) => setTimeout(fn, 1);
       timer = setTimeout(() => idle(next), first);
     };
     if (store.ready) start();
@@ -555,29 +628,46 @@ function useStagedLoad(total, first = 1500, gap = 900) {
   return n;
 }
 
+// Vigila los fotogramas por segundo. Si el equipo va justo baja la resolución; si ni así llega
+// y la persona sigue en la portada, avisa para cambiar a la versión en vídeo.
+const LEVELS = [1.5, 1.15, 0.85];
+function Guard({ level, setLevel }) {
+  const w = useRef({ t: 0, n: 0, skip: 1.2 });
+  useFrame((_, dt) => {
+    const a = w.current;
+    if (document.hidden || dt > 0.6 || window.__force3d) return;
+    if (a.skip > 0) {
+      a.skip -= dt;
+      return;
+    }
+    a.t += dt;
+    a.n += 1;
+    if (a.t < 1.4) return;
+    const fps = a.n / a.t;
+    a.t = 0;
+    a.n = 0;
+    if (fps < 44 && level < LEVELS.length - 1) {
+      setLevel(level + 1);
+      a.skip = 0.5;
+    } else if (fps < 24 && level === LEVELS.length - 1 && store.biz <= -0.99) emit('slow');
+  });
+  return null;
+}
+
 export default function Experience() {
-  const [mobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches);
-  const [dpr, setDpr] = useState(mobile ? 1.25 : 1.5);
-  const [fx, setFx] = useState(!mobile);
-  // Los iconos de servicios se cargan cuando la portada ya va fluida.
-  const loaded = useStagedLoad(1);
+  const [level, setLevel] = useState(0);
+  // Lo que no se ve al principio espera a que la portada vaya fluida: primero los negocios.
+  const loaded = useStagedLoad(2, 150, 1200);
 
   return (
     <Canvas
       className="world-canvas"
-      dpr={[1, dpr]}
+      dpr={[Math.min(1, LEVELS[level]), LEVELS[level]]}
       camera={{ position: [0, 0, 12], fov: 35, near: 0.1, far: 60 }}
-      gl={{ antialias: !fx, alpha: true, powerPreference: 'high-performance', stencil: false }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }}
       style={{ pointerEvents: 'none' }}
     >
-      <PerformanceMonitor
-        ms={250}
-        iterations={6}
-        onDecline={() => {
-          setDpr(1);
-          setFx(false);
-        }}
-      />
+      <Guard level={level} setLevel={setLevel} />
       <Pauser />
       <Lights />
       <Safe>
@@ -587,22 +677,24 @@ export default function Experience() {
       </Safe>
       <Safe>
         <Suspense fallback={null}>
-          <Chaos density={mobile ? 0.55 : 1} />
+          <Chaos />
         </Suspense>
       </Safe>
       {loaded >= 1 && (
+        <Safe>
+          <Suspense fallback={null}>
+            <Businesses />
+          </Suspense>
+        </Safe>
+      )}
+      {loaded >= 2 && (
         <Safe>
           <Suspense fallback={null}>
             <ServiceIcons />
           </Suspense>
         </Safe>
       )}
-      <Dust count={mobile ? 200 : 450} />
-      {fx && (
-        <EffectComposer multisampling={0} disableNormalPass>
-          <Bloom mipmapBlur levels={6} luminanceThreshold={0.92} luminanceSmoothing={0.1} intensity={0.85} radius={0.75} />
-        </EffectComposer>
-      )}
+      <Dust count={350} />
     </Canvas>
   );
 }

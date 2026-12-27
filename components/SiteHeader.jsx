@@ -42,7 +42,7 @@ export default function SiteHeader() {
             ))}
           </ul>
           <a href="/#contacto" className="btn btn-light btn-small" onClick={() => setOpen(false)}>
-            Reservar diagnóstico
+            Reservar llamada
           </a>
         </nav>
       </div>

@@ -21,9 +21,9 @@
   --on-dark: #e8e9ee;
   --on-dark-soft: #a7adbb;
 
-  --font-display: 'Outfit', system-ui, sans-serif;
-  --font-body: 'Lora', Georgia, serif;
-  --font-hand: 'Nothing You Could Do', 'Comic Sans MS', cursive;
+  --font-display: var(--f-display, 'Outfit'), system-ui, sans-serif;
+  --font-body: var(--f-body, 'Lora'), Georgia, serif;
+  --font-hand: var(--f-hand, 'Nothing You Could Do'), 'Comic Sans MS', cursive;
 
   --radius-s: 8px;
   --radius-m: 14px;

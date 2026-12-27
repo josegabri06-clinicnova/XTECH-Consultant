@@ -22,11 +22,15 @@ python blender/build_all.py
 
 ## Cómo se usan en la web
 
-Desde diciembre de 2026 la web ya no usa las maquetas de cada sector: en su lugar se enseñan capturas
-de las aplicaciones (`public/capturas`). Los `.blend` se conservan por si hacen falta. En móvil y tableta
-no se carga nada de 3D (`lib/lite.js`).
+La portada tiene dos versiones (`lib/lite.js`):
+
+- **Ordenador**: la escena se dibuja en vivo. Las maquetas y el móvil que enseña cada programa están en
+  `lib/stage3d.js`, y las pantallas en `public/3d/pantallas` (capturas con datos de ejemplo).
+- **Móvil y tableta**: no se carga nada de 3D. Son esas mismas escenas grabadas en vídeo (`public/video`).
+  Si se cambia `lib/stage3d.js`, una maqueta o una pantalla, hay que volver a grabarlas con
+  `node scripts/video/grabar.mjs` (en la cabecera del archivo está cómo).
 
 `components/three/Experience.jsx` carga los `.glb` en un único lienzo fijo detrás de la página.
-Cada sección tiene un `div` vacío (ancla) donde se coloca su objeto 3D, así que el tamaño y la
-posición los decide el CSS y funcionan igual en móvil. Las maquetas usan un material sin
+El logo y los iconos se colocan sobre un `div` vacío (ancla), así que su tamaño y su posición los
+decide el CSS. Las maquetas usan un material sin
 iluminación: toda la luz y las sombras vienen del horneado de Blender.

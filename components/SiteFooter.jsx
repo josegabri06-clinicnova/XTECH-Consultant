@@ -62,7 +62,7 @@ export default function SiteFooter() {
           <a className="footer-head" href="/empresa">Empresa</a>
           <a href="/empresa">Sobre XTech</a>
           <a href="/#proyectos">Proyectos</a>
-          <a href="/#contacto">Reservar diagnóstico</a>
+          <a href="/#contacto">Reservar llamada</a>
         </nav>
       </div>
 

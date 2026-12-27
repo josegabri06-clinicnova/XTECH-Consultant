@@ -1,0 +1,246 @@
+/* =====================================================================
+   XTech Consultant · Capturas de los programas y páginas de proyecto
+   ===================================================================== */
+
+/* ---------- Marcos de móvil y de ventana ---------- */
+
+.dev {
+  display: block;
+  overflow: hidden;
+  background: #fff;
+}
+
+.dev img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dev-phone {
+  border: 7px solid #1b2436;
+  border-radius: 34px;
+  box-shadow: 0 0 0 1px rgba(169, 168, 255, 0.28), 0 30px 60px -24px rgba(0, 0, 0, 0.7);
+}
+
+.dev-phone img {
+  border-radius: 27px;
+}
+
+.dev-win {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(169, 168, 255, 0.24), 0 34px 70px -30px rgba(0, 0, 0, 0.75);
+}
+
+.dev-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 12px;
+  background: #1b2436;
+}
+
+.dev-bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #475370;
+}
+
+.dev-bar em {
+  margin-left: 10px;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 0.75rem;
+  color: #b9c0d0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Composiciones ---------- */
+
+.shots {
+  position: relative;
+  container-type: inline-size;
+}
+
+.shots-phones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4%;
+  align-items: start;
+  aspect-ratio: 10 / 6.9;
+  overflow: hidden;
+  padding: 6px 6px 0;
+}
+
+.shots-phones .dev-1 { margin-top: 9cqw; }
+.shots-phones .dev-3 { margin-top: 16cqw; }
+
+.shots-mix {
+  padding: 0 7% 8% 0;
+}
+
+.shots-mix .dev-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 25%;
+  border-width: 5px;
+  border-radius: 24px;
+}
+
+.shots-mix .dev-phone img {
+  border-radius: 19px;
+}
+
+.shots-wins {
+  padding: 0 0 13% 0;
+}
+
+.shots-wins .dev-1 {
+  width: 90%;
+}
+
+.shots-wins .dev-2 {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+}
+
+.shots-wins .dev-2 .dev-bar {
+  height: 20px;
+}
+
+.shots-wins .dev-2 .dev-bar em {
+  display: none;
+}
+
+/* ---------- Página de proyecto ---------- */
+
+.pd-hero-grid {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.pd-name {
+  font-size: clamp(3rem, 6vw, 5.8rem);
+}
+
+.pd-gallery {
+  padding-block: 0 var(--section-space);
+}
+
+.pd-gallery-note {
+  margin-top: 12px;
+  color: var(--ink-soft);
+}
+
+.pd-gallery-list {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px clamp(24px, 4vw, 56px);
+  align-items: flex-start;
+}
+
+.pd-gallery-list li {
+  flex: 1 1 420px;
+  max-width: 900px;
+}
+
+.pd-gallery-list li.is-phone {
+  flex: 0 1 260px;
+}
+
+.pd-gallery-list p {
+  margin-top: 16px;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 960px) {
+  .pd-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .pd-back {
+    margin-bottom: 20px;
+  }
+
+  .pd-gallery-list.is-phones {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: -20px;
+    padding: 0 20px 8px;
+  }
+
+  .pd-gallery-list.is-phones li {
+    flex: 0 0 66%;
+    scroll-snap-align: center;
+  }
+
+  .pd-gallery-list li {
+    flex-basis: 100%;
+  }
+
+  .pd-gallery-list li.is-phone {
+    flex-basis: 220px;
+  }
+}
+
+@media (max-width: 760px) {
+  .dev-bar {
+    height: 22px;
+  }
+
+  .dev-bar em {
+    font-size: 0.68rem;
+  }
+
+  .shots-phones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5%;
+    aspect-ratio: 10 / 8.6;
+  }
+
+  .shots-phones .dev-3 {
+    display: none;
+  }
+
+  .shots-phones .dev-1 {
+    margin-top: 0;
+  }
+
+  .shots-phones .dev-2 {
+    margin-top: 10cqw;
+  }
+
+  .cookie-panel {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .cookie-title {
+    display: none;
+  }
+
+  .cookie-actions {
+    margin-top: 10px;
+  }
+
+  .cookie-actions .btn {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+}

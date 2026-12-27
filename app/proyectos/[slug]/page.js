@@ -147,7 +147,7 @@ export default function ProjectPage({ params }) {
             <div>
               <h2>¿Tienes un proceso parecido?</h2>
               <p>En una videollamada gratuita de una hora vemos cómo trabajáis y te decimos por dónde empezaríamos.</p>
-              <a href="/#contacto" className="btn btn-light">Reservar diagnóstico</a>
+              <a href="/#contacto" className="btn btn-light">Reservar llamada</a>
             </div>
             <a href={`/proyectos/${next.slug}`} className="pd-next">
               <span className="pd-next-label">Siguiente proyecto</span>

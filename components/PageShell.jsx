@@ -38,7 +38,7 @@ export default function PageShell({ eyebrow, title, lede, meta, crumbs, schemas 
             <div className="wrap">
               <h2>¿Hablamos de tu proyecto?</h2>
               <p>Una videollamada de una hora, gratis y sin compromiso. Te decimos por dónde empezaríamos y cuánto costaría.</p>
-              <a href="/#contacto" className="btn btn-glow">Reservar diagnóstico</a>
+              <a href="/#contacto" className="btn btn-glow">Reservar llamada</a>
             </div>
           </section>
         )}

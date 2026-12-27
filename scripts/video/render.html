@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>@font-face{font-family:Outfit;src:url(/font.woff2);font-weight:100 900}body{margin:0;font-family:Outfit}canvas{display:block}</style>
+<body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// ?esc=portada|hotel|apartamentos|clinica|restaurante|iconos &w= &h=   →  window.frame(t) devuelve un JPEG
+import { THREE, assets, renderer, lights, createStage, BUSINESSES } from './setup.js';
+import { createHero, HERO_LOOP } from './portada.js';
+const q = new URLSearchParams(location.search);
+const W = +q.get('w'), H = +q.get('h'), esc = q.get('esc');
+const portrait = H > W;
+const LOOK = {
+  hotel: { bg: '#FFB13D', word: 'Hotel' },
+  apartamentos: { bg: '#FF6F59', word: 'Pisos' },
+  clinica: { bg: '#43D6B5', word: 'Clínica' },
+  restaurante: { bg: '#4B4AE4', word: 'Restaurante' },
+};
+const r = renderer(W, H);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 60);
+cam.position.z = 12;
+lights(scene, r);
+const vh = 2 * 12 * Math.tan((35 * Math.PI) / 360);
+const view = { h: vh, w: (vh * W) / H };
+const A = await assets();
+await document.fonts.load('800 100px Outfit');
+const out = document.createElement('canvas');
+out.width = W; out.height = H;
+document.body.append(out);
+const g = out.getContext('2d');
+let draw;
+if (esc === 'portada') {
+  const hero = createHero(A);
+  scene.add(hero.root);
+  const c = portrait ? { cx: 0, cy: vh * 0.17, fit: view.w / 5.4 } : { cx: view.w * 0.23, cy: vh * 0.11, fit: vh / 6.8 };
+  draw = (t) => {
+    hero.update(t, { ...view, ...c });
+    const bg = g.createRadialGradient(W * (portrait ? 0.5 : 0.73), H * (portrait ? 0.33 : 0.42), 0, W * (portrait ? 0.5 : 0.73), H * (portrait ? 0.33 : 0.42), Math.max(W, H) * 0.62);
+    bg.addColorStop(0, '#1d2150'); bg.addColorStop(0.55, '#10152e'); bg.addColorStop(1, '#0a0f1c');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const k = Math.exp(-Math.pow((t - 5.0) / 0.55, 2)) * 0.55 + 0.16;
+    const gx = W / 2 + (c.cx / view.w) * W, gy = H / 2 - (c.cy / vh) * H;
+    const gl = g.createRadialGradient(gx, gy, 0, gx, gy, H * 0.3);
+    gl.addColorStop(0, `rgba(110,108,255,${k})`); gl.addColorStop(1, 'rgba(110,108,255,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, W, H);
+  };
+  window.LOOP = HERO_LOOP;
+} else {
+  const st = createStage(A);
+  scene.add(st.root);
+  const pos = BUSINESSES.findIndex((b) => b.id === esc);
+  const { bg, word } = LOOK[esc];
+  // la palabra ocupa todo el ancho libre
+  g.font = '800 100px Outfit'; g.letterSpacing = '-3px';
+  const room = portrait ? W * 0.8 : W * 0.57;
+  const fs = Math.min((100 * room) / g.measureText(word).width, portrait ? H * 0.25 : H * 0.42);
+  const base = portrait ? H * 0.115 + fs * 0.72 : H * 0.17 + fs * 0.72;
+  draw = (t) => {
+    st.update(t, { pos, view, portrait, scale: portrait ? 1 : 0.93 });
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff'; g.font = `800 ${fs}px Outfit`; g.letterSpacing = `${-0.03 * fs}px`;
+    g.fillText(word, portrait ? W * 0.1 : W * 0.06, base);
+  };
+  window.LOOP = 6;
+}
+// Iconos de los servicios, sueltos y con fondo transparente (PNG)
+window.icon = (id) => {
+  const s = new THREE.Scene();
+  lights(s, r);
+  const o = new THREE.Group();
+  const mat = (color, e) => new THREE.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: e, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.15 });
+  for (const [part, m] of [['main', mat('#f6f6f1', 0)], ['accent', mat('#4B4AE4', 0.75)]]) {
+    const n = A.icons[`icon_${id}_${part}`];
+    const mesh = new THREE.Mesh(n.geometry, m);
+    mesh.position.copy(n.position);
+    mesh.rotation.copy(n.rotation);
+    o.add(mesh);
+  }
+  const rot = { auto: [Math.PI / 2 - 0.35, 0, 0.35], data: [0.35, -0.6, 0], soft: [0.25, -0.5, 0.06], crm: [0.75, 0.35, 0], route: [0.1, -0.12, 0.08] }[id];
+  o.rotation.set(...rot);
+  const holder = new THREE.Group();
+  holder.add(o);
+  s.add(holder);
+  const box = new THREE.Box3().setFromObject(holder);
+  const size = box.getSize(new THREE.Vector3());
+  const k = (vh * 0.9) / Math.max(size.x, size.y);
+  holder.scale.setScalar(k);
+  holder.position.copy(box.getCenter(new THREE.Vector3())).multiplyScalar(-k);
+  holder.position.z -= 2;
+  r.render(s, cam);
+  g.clearRect(0, 0, W, H);
+  g.drawImage(r.domElement, 0, 0);
+  return out.toDataURL('image/png');
+};
+window.frame = (t, quality = 0.95) => {
+  draw(t);
+  r.render(scene, cam);
+  g.drawImage(r.domElement, 0, 0);
+  return out.toDataURL('image/jpeg', quality);
+};
+window.frame(1);
+document.title = 'ok';
+</script>

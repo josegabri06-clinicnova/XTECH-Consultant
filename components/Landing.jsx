@@ -34,7 +34,7 @@ export default function Landing({ kind, page, crumbs, schema, children }) {
             <h1>{page.h1}</h1>
             <p className="lp-lede">{page.lede}</p>
             <div className="lp-actions">
-              <a href="/#contacto" className="btn btn-glow">Reservar diagnóstico gratis</a>
+              <a href="/#contacto" className="btn btn-glow">Reservar llamada gratis</a>
               {related[0] && (
                 <a href={`/proyectos/${related[0].slug}`} className="text-link text-link-light">
                   Ver {related[0].name}
@@ -122,7 +122,7 @@ export default function Landing({ kind, page, crumbs, schema, children }) {
           <div className="wrap">
             <h2>Cuéntanos dónde se atasca tu equipo.</h2>
             <p>Una videollamada de una hora, gratis y sin compromiso. Te decimos por dónde empezaríamos y cuánto costaría.</p>
-            <a href="/#contacto" className="btn btn-glow">Reservar diagnóstico</a>
+            <a href="/#contacto" className="btn btn-glow">Reservar llamada</a>
           </div>
         </section>
       </main>

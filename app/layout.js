@@ -1,31 +1,34 @@
 import './globals.css';
 import './world.css';
 import './landing.css';
-import './home.css';
+import './capturas.css';
+import './portada.css';
 import { Outfit, Lora, Nothing_You_Could_Do } from 'next/font/google';
 import CookieConsent from '../components/CookieConsent';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { empresa } from '../lib/empresa';
 import { DESCRIPCION, SITE, orgGraph } from '../lib/seo';
 import { serviceSlugByTitle } from '../lib/landing';
+import { MODE_SCRIPT } from '../lib/lite';
 
 const display = Outfit({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-display',
+  variable: '--f-display',
 });
 
 const body = Lora({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-body',
+  variable: '--f-body',
 });
 
 const hand = Nothing_You_Could_Do({
   subsets: ['latin'],
   weight: '400',
   display: 'swap',
-  variable: '--font-hand',
+  variable: '--f-hand',
+  preload: false, // solo se usa en alguna página interior
 });
 
 export const metadata = {
@@ -84,8 +87,9 @@ const jsonLd = orgGraph({ serviceSlugs: serviceSlugByTitle });
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={`${display.variable} ${body.variable} ${hand.variable}`}>
+    <html lang="es" className={`${display.variable} ${body.variable} ${hand.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen para modelos de lenguaje" />
         {children}
