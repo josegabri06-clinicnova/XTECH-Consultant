@@ -320,6 +320,10 @@ html:not(.full) .world-bg {
     font-size: min(9vw, 18.5vh);
   }
 
+  .lite .h3-lede {
+    margin-top: 2.8vh;
+  }
+
   .lite .h3-copy::before {
     inset: -30vh 30vw 0 0;
     background: radial-gradient(ellipse 100% 100% at 0% 82%, rgba(10, 15, 28, 0.9) 30%, transparent 74%);
@@ -961,6 +965,23 @@ html:not(.full) .svc {
   max-width: 46em;
   padding-bottom: 20px;
   color: var(--ink-soft);
+}
+
+/* Aviso de cookies: en ordenador, a la derecha y estrecho, para no tapar el titular ni el botón */
+@media (min-width: 961px) {
+  .cookie-panel {
+    left: auto;
+    right: 20px;
+    width: clamp(268px, 22.4vw, 400px);
+    padding: 18px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .cookie-actions .btn {
+    padding-inline: 12px;
+    font-size: 0.92rem;
+  }
 }
 
 /* ---------- 7. Contacto ---------- */
