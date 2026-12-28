@@ -1,5 +1,5 @@
 import { Rich } from './Prose';
-import { Row, Suma, Balanza, Cartas, Puntos } from './GuideTools';
+import { Row, Suma, Balanza, Repaso, Cartas, Puntos } from './GuideTools';
 import { projects } from '../lib/content';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -75,8 +75,15 @@ function View({ s }) {
               </div>
             ))}
           </div>
-          {more}
+          <More label={s.mas} p={s.p} list={s.list} after={s.after} />
         </>
+      );
+    case 'repaso':
+      return (
+        <Repaso items={items(s)}>
+          <h2>{s.h}</h2>
+          {more}
+        </Repaso>
       );
     case 'cifras':
       return (
@@ -163,7 +170,11 @@ export default function Guide({ sections }) {
       out.push(
         <section key={s.h} className="g-sec">
           <div className="wrap">
-            <Balanza left={{ h: s.h, items: items(s) }} right={{ h: next.h, items: items(next) }} />
+            <Balanza
+              left={{ h: s.h, items: items(s) }}
+              right={{ h: next.h, items: items(next) }}
+              more={<More label="Me reconozco en varias. ¿Y ahora?" p={next.p} after={next.after} />}
+            />
           </div>
         </section>
       );

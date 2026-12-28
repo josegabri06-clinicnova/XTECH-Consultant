@@ -586,7 +586,7 @@
 }
 
 .g-versus h3 {
-  font-size: clamp(1.9rem, 3.6vw, 3.4rem);
+  font-size: clamp(1.8rem, 3.2vw, 3rem);
   line-height: 1;
   letter-spacing: -0.04em;
 }
@@ -601,7 +601,46 @@
 
 @media (min-width: 700px) {
   .g-versus {
-    grid-template-columns: 1fr 1.35fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Repaso de un presupuesto ---------- */
+
+.g-repaso-out {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.g-repaso-out .g-puntos-n {
+  font-family: var(--font-display);
+  color: var(--accent);
+}
+
+.g-repaso-out .g-puntos-n strong {
+  min-width: 0.58em;
+  font-size: clamp(5rem, 11vw, 10rem);
+}
+
+.g-repaso-out [role='status'] {
+  max-width: 13em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 861px) {
+  .g-repaso > div {
+    position: sticky;
+    top: 110px;
+    align-self: start;
+  }
+
+  .g-repaso-out {
+    margin-top: 40px;
   }
 }
 
@@ -662,9 +701,12 @@
 }
 
 @media (min-width: 700px) {
-  .g-cifras,
-  .g-proys {
+  .g-cifras {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .g-proys {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   }
 }
 

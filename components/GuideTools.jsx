@@ -51,7 +51,7 @@ export function Suma({ items, from, children }) {
 }
 
 // ¿Estándar o a medida? Marcas las frases que te suenan y la barra se inclina.
-export function Balanza({ left, right }) {
+export function Balanza({ left, right, more }) {
   const [, tl, nl] = useOpen(left.items.length);
   const [, tr, nr] = useOpen(right.items.length);
   const a = nl / left.items.length;
@@ -88,8 +88,34 @@ export function Balanza({ left, right }) {
               <Row key={it.t} {...it} mark onToggle={tg(i)} />
             ))}
           </ul>
+          {s === right && more}
         </div>
       ))}
+    </div>
+  );
+}
+
+// Lista para repasar un presupuesto: vas marcando lo que sí trae.
+export function Repaso({ items, children }) {
+  const [, toggle, n] = useOpen(items.length);
+  const text = n === 0 ? 'Coge el presupuesto que te han dado y marca lo que trae.' : n < items.length ? 'Pregunta por lo que falta.' : 'Está completo.';
+  return (
+    <div className="g-cols g-repaso">
+      <div>
+        {children}
+        <div className="g-repaso-out">
+          <p className="g-puntos-n" aria-hidden="true">
+            <strong>{n}</strong>
+            <span>de {items.length}</span>
+          </p>
+          <p role="status">{text}</p>
+        </div>
+      </div>
+      <ul className="g-rows">
+        {items.map((it, i) => (
+          <Row key={it.t} {...it} mark onToggle={toggle(i)} />
+        ))}
+      </ul>
     </div>
   );
 }
