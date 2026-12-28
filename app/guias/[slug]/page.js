@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import PageShell from '../../../components/PageShell';
-import Prose, { plain } from '../../../components/Prose';
+import { plain } from '../../../components/Prose';
+import Guide, { GuideCards, More } from '../../../components/Guide';
 import { guias } from '../../../lib/guias';
 import { servicePages } from '../../../lib/landing';
 import { faqPage, SITE, ORG_ID, WEBSITE_ID, pageTitle } from '../../../lib/seo';
@@ -62,10 +63,11 @@ export default function GuiaPage({ params }) {
 
   return (
     <PageShell
-      eyebrow="Guía"
       title={g.h1}
-      lede={g.lede}
-      meta={`Por el equipo de XTech Consultant · Actualizada el ${fecha(g.updated)}`}
+      lede={g.gancho}
+      meta={`Por el equipo de XTech Consultant. Actualizada el ${fecha(g.updated)}.`}
+      tone={g.tone}
+      art={g.art}
       crumbs={[
         { name: 'Inicio', path: '/' },
         { name: 'Guías', path: '/guias' },
@@ -73,15 +75,12 @@ export default function GuiaPage({ params }) {
       ]}
       schemas={[article, faqPage(g.faq)]}
     >
-      <section className="lp-section lp-section-prose">
+      <div className={`g tone-${g.tone}`}>
         <div className="wrap">
-          <aside className="lp-answer" aria-label="Respuesta corta">
-            <p className="lp-answer-label">Respuesta corta</p>
-            <p>{g.answer}</p>
-          </aside>
-          <Prose sections={g.sections} />
+          <More label="La respuesta en un párrafo" p={[g.answer, g.lede]} />
         </div>
-      </section>
+        <Guide sections={g.sections} />
+      </div>
 
       <section className="lp-section lp-alt">
         <div className="wrap lp-faq">
@@ -100,23 +99,15 @@ export default function GuiaPage({ params }) {
       </section>
 
       <section className="lp-section">
-        <div className="wrap lp-two">
-          <div>
+        <div className="wrap">
+          <h2>Más guías</h2>
+          <GuideCards list={others} level={3} />
+          <div className="g-rel">
             <h2>Servicios relacionados</h2>
             <ul className="lp-links">
               {related.map((s) => (
                 <li key={s.slug}>
                   <a href={`/servicios/${s.slug}`}>{s.h1}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2>Más guías</h2>
-            <ul className="lp-links">
-              {others.map((o) => (
-                <li key={o.slug}>
-                  <a href={`/guias/${o.slug}`}>{o.h1}</a>
                 </li>
               ))}
             </ul>

@@ -10,7 +10,7 @@ const BASE = '2026-12-16'; // gran revisión de textos y páginas nuevas
 const UPDATED = {
   '/': '2026-12-27', // portada nueva: escenas 3D con los programas dentro
   '/sectores': '2026-12-18', // texto ampliado
-  '/guias': '2026-12-18', // texto ampliado
+  '/guias': '2026-12-28', // guías rehechas para leerlas de un vistazo
   '/empresa': '2026-12-18', // teléfono de la empresa
   '/proyectos/stayra-os': '2026-12-26',
   '/proyectos/clinicnova': '2026-12-26',

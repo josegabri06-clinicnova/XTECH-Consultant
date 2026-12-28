@@ -1,6 +1,7 @@
 // Graba las escenas en bucle para móvil y tableta (y como respaldo si el ordenador no puede con el 3D).
 //   node scripts/video/grabar.mjs [escena,escena] [v|h]
 //   node scripts/video/grabar.mjs iconos          → iconos sueltos de los servicios (webp transparente)
+//   node scripts/video/grabar.mjs guias           → dibujos de las guías (public/guias, webp transparente)
 // Necesita ffmpeg y Playwright (npm i -D playwright). La fuente Outfit se pasa en OUTFIT=/ruta.woff2
 import http from 'node:http';
 import fs from 'node:fs';
@@ -37,6 +38,21 @@ if (scenes[0] === 'iconos') {
     const d = await p.evaluate((i) => window.icon(i), id);
     fs.writeFileSync(`/tmp/icono-${id}.png`, Buffer.from(d.slice(22), 'base64'));
     await new Promise((r) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', `/tmp/icono-${id}.png`, '-vf', 'scale=240:240:flags=lanczos', '-c:v', 'libwebp', '-quality', '86', path.join(outDir, `icono-${id}.webp`)]).on('close', r));
+  }
+  await b.close();
+  srv.close();
+  process.exit();
+}
+if (scenes[0] === 'guias') {
+  const p = await b.newPage({ viewport: { width: 400, height: 400 } });
+  await p.goto(`http://localhost:${port}/scripts/video/render.html?esc=hotel&w=1400&h=1400`);
+  await p.waitForFunction(() => document.title === 'ok', null, { timeout: 120000 });
+  const dir = path.join(outDir, '../guias');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const id of ['coste', 'decidir', 'elegir', 'automatizar']) {
+    const d = await p.evaluate((i) => window.art(i), id);
+    fs.writeFileSync(`/tmp/guia-${id}.png`, Buffer.from(d.slice(22), 'base64'));
+    await new Promise((r) => spawn('ffmpeg', ['-y', '-loglevel', 'error', '-i', `/tmp/guia-${id}.png`, '-vf', 'scale=900:900:flags=lanczos', '-c:v', 'libwebp', '-quality', '84', path.join(dir, `${id}.webp`)]).on('close', r));
   }
   await b.close();
   srv.close();

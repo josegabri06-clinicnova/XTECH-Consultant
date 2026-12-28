@@ -90,7 +90,7 @@ export default function SectoresIndex() {
 
       <section className="lp-section lp-section-prose">
         <div className="wrap">
-          <Prose sections={sections} />
+          <Prose sections={sections} fold />
         </div>
       </section>
     </PageShell>

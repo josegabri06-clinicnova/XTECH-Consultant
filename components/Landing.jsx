@@ -3,6 +3,7 @@ import SiteFooter from './SiteFooter';
 import { method, projects } from '../lib/content';
 import { JsonLd, breadcrumb, faqPage, SITE, ORG_ID } from '../lib/seo';
 import { guias } from '../lib/guias';
+import { GuideCards } from './Guide';
 
 // Plantilla de las páginas de servicio y de sector. Todo el texto va en el HTML del servidor
 // (lo leen Google y los buscadores con IA sin ejecutar JavaScript).
@@ -74,7 +75,6 @@ export default function Landing({ kind, page, crumbs, schema, children }) {
                 <li key={m.title}>
                   <span className="lp-step-n">{i + 1}</span>
                   <h3>{m.title}</h3>
-                  <p className="lp-step-when">{m.when}</p>
                   <p>{m.text}</p>
                 </li>
               ))}
@@ -104,16 +104,7 @@ export default function Landing({ kind, page, crumbs, schema, children }) {
           <section className="lp-section lp-alt">
             <div className="wrap">
               <h2>Guías relacionadas</h2>
-              <div className="lp-cards">
-                {guides.map((g) => (
-                  <a key={g.slug} href={`/guias/${g.slug}`} className="lp-card lp-card-link">
-                    <p className="lp-card-tag">Guía</p>
-                    <h3>{g.h1}</h3>
-                    <p>{g.description}</p>
-                    <span className="lp-more" aria-hidden="true">Leer la guía →</span>
-                  </a>
-                ))}
-              </div>
+              <GuideCards list={guides} level={3} />
             </div>
           </section>
         )}

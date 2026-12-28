@@ -1,5 +1,6 @@
 import PageShell from '../../components/PageShell';
 import Prose from '../../components/Prose';
+import { GuideCards } from '../../components/Guide';
 import { guias } from '../../lib/guias';
 
 // Texto de la página índice: orden de lectura recomendado y cómo están hechas las guías.
@@ -57,33 +58,23 @@ export default function GuiasIndex() {
   };
   return (
     <PageShell
-      eyebrow="Guías"
       title="Guías para decidir sobre tu software"
-      lede="Respuestas claras a lo que nos preguntan las empresas antes de encargar un software a medida o una automatización: precios, plazos, alternativas y cómo elegir proveedor."
+      lede="Lo que nos preguntan las empresas antes de encargar un software, contado en un minuto."
       crumbs={[
         { name: 'Inicio', path: '/' },
         { name: 'Guías', path: '/guias' },
       ]}
       schemas={[schema]}
     >
-      <section className="lp-section">
+      <section className="g-index">
         <div className="wrap">
-          <div className="lp-cards">
-            {guias.map((g) => (
-              <a key={g.slug} href={`/guias/${g.slug}`} className="lp-card lp-card-link">
-                <p className="lp-card-tag">Guía</p>
-                <h2 className="lp-card-h">{g.h1}</h2>
-                <p>{g.description}</p>
-                <span className="lp-more" aria-hidden="true">Leer la guía →</span>
-              </a>
-            ))}
-          </div>
+          <GuideCards list={guias} />
         </div>
       </section>
 
       <section className="lp-section lp-section-prose">
         <div className="wrap">
-          <Prose sections={sections} />
+          <Prose sections={sections} fold />
         </div>
       </section>
     </PageShell>

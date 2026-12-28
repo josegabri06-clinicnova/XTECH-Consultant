@@ -55,12 +55,14 @@ export default function ServicePage({ params }) {
       <section className="lp-section">
         <div className="wrap">
           <h2>Qué incluye</h2>
-          <div className="lp-cards">
+          <div className="lp-incl">
             {s.includes.map((i) => (
-              <div key={i.t} className="lp-card">
-                <h3>{i.t}</h3>
+              <details key={i.t}>
+                <summary>
+                  <h3>{i.t}</h3>
+                </summary>
                 <p>{i.d}</p>
-              </div>
+              </details>
             ))}
           </div>
         </div>
@@ -69,7 +71,7 @@ export default function ServicePage({ params }) {
       {s.sections?.length > 0 && (
         <section className="lp-section lp-section-prose">
           <div className="wrap">
-            <Prose sections={s.sections} />
+            <Prose sections={s.sections} fold />
           </div>
         </section>
       )}

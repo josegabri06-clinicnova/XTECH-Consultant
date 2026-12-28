@@ -95,7 +95,7 @@ export default function SectorPage({ params }) {
       {s.sections?.length > 0 && (
         <section className="lp-section lp-section-prose">
           <div className="wrap">
-            <Prose sections={s.sections} />
+            <Prose sections={s.sections} fold />
           </div>
         </section>
       )}

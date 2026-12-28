@@ -3,6 +3,7 @@ import './world.css';
 import './landing.css';
 import './capturas.css';
 import './portada.css';
+import './guias.css';
 import { Outfit, Lora, Nothing_You_Could_Do } from 'next/font/google';
 import CookieConsent from '../components/CookieConsent';
 import WhatsAppButton from '../components/WhatsAppButton';

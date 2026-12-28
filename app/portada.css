@@ -76,8 +76,8 @@ html:not(.full) {
   color: #fff;
 }
 
-.tone-clinica span { font-size: min(19.4vw, 44vh); }
-.tone-restaurante span { font-size: min(11.3vw, 44vh); top: 16vh; }
+.tone.tone-clinica span { font-size: min(19.4vw, 44vh); }
+.tone.tone-restaurante span { font-size: min(11.3vw, 44vh); top: 16vh; }
 
 .tone-dark {
   background:

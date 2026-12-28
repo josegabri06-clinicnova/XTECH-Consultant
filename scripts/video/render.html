@@ -7,6 +7,7 @@
 // ?esc=portada|hotel|apartamentos|clinica|restaurante|iconos &w= &h=   →  window.frame(t) devuelve un JPEG
 import { THREE, assets, renderer, lights, createStage, BUSINESSES } from './setup.js';
 import { createHero, HERO_LOOP } from './portada.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 const q = new URLSearchParams(location.search);
 const W = +q.get('w'), H = +q.get('h'), esc = q.get('esc');
 const portrait = H > W;
@@ -85,6 +86,100 @@ window.icon = (id) => {
   const box = new THREE.Box3().setFromObject(holder);
   const size = box.getSize(new THREE.Vector3());
   const k = (vh * 0.9) / Math.max(size.x, size.y);
+  holder.scale.setScalar(k);
+  holder.position.copy(box.getCenter(new THREE.Vector3())).multiplyScalar(-k);
+  holder.position.z -= 2;
+  r.render(s, cam);
+  g.clearRect(0, 0, W, H);
+  g.drawImage(r.domElement, 0, 0);
+  return out.toDataURL('image/png');
+};
+// Dibujos de las guías, con fondo transparente (PNG)
+window.art = (id) => {
+  const s = new THREE.Scene();
+  lights(s, r);
+  const mat = (color, e = 0, metalness = 0) => new THREE.MeshPhysicalMaterial({ color, emissive: color, emissiveIntensity: e, metalness, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
+  const white = mat('#f6f6f1', 0.08), indigo = mat('#4B4AE4', 0.6), gold = mat('#ffb13d', 0.22, 0.25), navy = mat('#1a2540', 0.1);
+  const o = new THREE.Group();
+  const add = (geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, rz);
+    o.add(mesh);
+    return mesh;
+  };
+  if (id === 'coste') {
+    // tres columnas de monedas que crecen, sobre una base
+    const coin = new THREE.CylinderGeometry(0.92, 0.92, 0.26, 64);
+    const rim = new THREE.TorusGeometry(0.92, 0.075, 16, 64);
+    const face = new THREE.TorusGeometry(0.58, 0.045, 12, 48);
+    [[-2.15, 3], [0, 6], [2.15, 10]].forEach(([x, n], c) => {
+      for (let i = 0; i < n; i++) {
+        const dx = Math.sin(i * 2.3 + c * 1.7) * 0.06, dz = Math.cos(i * 1.9 + c) * 0.06, y = i * 0.35;
+        add(coin, gold, x + dx, y, dz);
+        add(rim, gold, x + dx, y, dz, Math.PI / 2);
+        if (i === n - 1) add(face, white, x + dx, y + 0.13, dz, Math.PI / 2);
+      }
+    });
+    o.rotation.set(0.42, -0.5, 0);
+  } else if (id === 'decidir') {
+    // piezas iguales y una distinta, la hecha a medida
+    const cube = new RoundedBoxGeometry(1.25, 1.25, 1.25, 6, 0.2);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      if (i === 2 && j === 1) continue;
+      add(cube, white, (i - 1) * 1.5, 0, (j - 1) * 1.5);
+    }
+    const star = new THREE.Group();
+    for (const [part, x, y] of [['left'], ['right'], ['short'], ['accent']]) {
+      const n = A.logo['piece_' + part];
+      if (!n) continue;
+      const m = new THREE.Mesh(n.geometry, indigo);
+      m.position.copy(n.position);
+      m.rotation.copy(n.rotation);
+      star.add(m);
+    }
+    const bb = new THREE.Box3().setFromObject(star), c = bb.getCenter(new THREE.Vector3()), z = bb.getSize(new THREE.Vector3());
+    const k = 2.7 / Math.max(z.x, z.y);
+    star.children.forEach((m) => m.position.sub(c));
+    star.scale.setScalar(k);
+    const h = new THREE.Group();
+    h.add(star);
+    h.position.set(1.5, 1.75, 0);
+    h.rotation.y = 0.5;
+    o.add(h);
+    o.rotation.set(0.55, -0.62, 0);
+  } else if (id === 'elegir') {
+    // portapapeles con la lista de preguntas
+    add(new RoundedBoxGeometry(4.3, 5.6, 0.36, 6, 0.18), navy);
+    add(new RoundedBoxGeometry(3.8, 4.9, 0.12, 5, 0.06), white, 0, -0.16, 0.24);
+    add(new RoundedBoxGeometry(1.7, 0.62, 0.5, 6, 0.18), indigo, 0, 2.66, 0.3);
+    const tick = (x, y) => {
+      const path = new THREE.CatmullRomCurve3([[-0.32, 0.02], [-0.1, -0.2], [0.36, 0.3]].map(([a, b]) => new THREE.Vector3(a, b, 0)), false, 'catmullrom', 0);
+      add(new THREE.TubeGeometry(path, 40, 0.1, 14), indigo, x, y, 0.42);
+      [[-0.32, 0.02], [0.36, 0.3]].forEach(([a, b]) => add(new THREE.SphereGeometry(0.1, 16, 16), indigo, x + a, y + b, 0.42));
+    };
+    const line = (w) => new RoundedBoxGeometry(w, 0.24, 0.14, 4, 0.07);
+    [[1.25, 1.75], [0.1, 1.35], [-1.05, 1.9]].forEach(([y, w]) => {
+      tick(-1.15, y);
+      add(line(w), mat('#c9cad6', 0.05), -0.45 + w / 2, y + 0.02, 0.34);
+    });
+    o.rotation.set(-0.12, -0.5, 0.09);
+  } else {
+    for (const [part, m] of [['main', white], ['accent', indigo]]) {
+      const n = A.icons[`icon_auto_${part}`];
+      const mesh = new THREE.Mesh(n.geometry, m);
+      mesh.position.copy(n.position);
+      mesh.rotation.copy(n.rotation);
+      o.add(mesh);
+    }
+    o.rotation.set(Math.PI / 2 - 0.35, 0, 0.35);
+  }
+  const holder = new THREE.Group();
+  holder.add(o);
+  s.add(holder);
+  const box = new THREE.Box3().setFromObject(holder);
+  const size = box.getSize(new THREE.Vector3());
+  const k = (vh * 1.06) / Math.max(size.x, size.y);
   holder.scale.setScalar(k);
   holder.position.copy(box.getCenter(new THREE.Vector3())).multiplyScalar(-k);
   holder.position.z -= 2;
