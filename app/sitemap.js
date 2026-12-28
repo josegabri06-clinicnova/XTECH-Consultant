@@ -17,6 +17,7 @@ const UPDATED = {
   '/proyectos/4stancias': '2026-12-26',
   '/proyectos/gastronova': '2026-12-26',
   '/sectores/restaurantes': '2026-12-26',
+  '/servicios/software-a-medida': '2026-12-28', // tipos de aplicaciones, pymes y preguntas nuevas
 };
 
 export default function sitemap() {
